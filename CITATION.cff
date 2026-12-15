@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Chronofence in research, cite it."
+title: "Chronofence: point-in-time data, leakage audits, and reproducible evaluation for AI forecasting"
+version: 0.1.2
+date-released: 2026-12-14
+license: MIT
+authors:
+  - family-names: Harith
+    given-names: Muhriz Bin Mohammad
+type: software
+keywords:
+  - point-in-time
+  - look-ahead bias
+  - leakage
+  - large language models
+  - finance
+  - reproducibility

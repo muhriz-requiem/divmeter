@@ -1,0 +1,429 @@
+Statistics audit probes, pinned to the snapshot package at
+  chronofence\audits\snapshot\pkg
+  evaluate.py sha256 7df5e1f750e04897467818aa4bd0464d02477a6f7fcb1c96098db8c2539a61b7
+
+==============================================================================
+probe_01_ranks.py
+==============================================================================
+[PASS] average_ranks matches rankdata n=1  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=2  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=3  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=5  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=8  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=50  :: max|diff|=0.0
+[PASS] average_ranks matches rankdata n=500  :: max|diff|=0.0
+[PASS] spearman random n=2  :: got=1.0 scipy=0.9999999999999999
+[PASS] spearman random n=3  :: got=0.5 scipy=0.5
+[PASS] spearman random n=7  :: got=0.17857142857142858 scipy=0.1785714285714286
+[PASS] spearman random n=40  :: got=-0.13883677298311445 scipy=-0.13883677298311448
+[PASS] spearman random n=300  :: got=0.0038080423115812397 scipy=0.0038080423115812397
+[PASS] spearman all x equal  :: got=nan scipy=nan
+[PASS] spearman all y equal  :: got=nan scipy=nan
+[PASS] spearman both constant  :: got=nan scipy=nan
+[PASS] spearman x tie one pair  :: got=0.9856107606091623 scipy=0.9856107606091624
+[PASS] spearman heavy ints 0-3  :: got=-0.23917090192026522 scipy=-0.23917090192026522
+[PASS] spearman heavy ints 0-1  :: got=-0.0625 scipy=-0.06250000000000001
+[PASS] spearman all but one tied  :: got=-0.08247860988423225 scipy=-0.08247860988423225
+[PASS] spearman negative zero  :: got=0.35909242322980395 scipy=0.35909242322980395
+[PASS] spearman huge magnitudes  :: got=-0.2 scipy=-0.19999999999999998
+[PASS] spearman bool-like  :: got=0.0 scipy=0.0
+[PASS] 100 random tied configurations match scipy  :: max|diff|=2.22e-16 at (19, 6, 5)
+[PASS] pearson matches scipy n=2  :: got=1.000000000000000 ref=1.000000000000000
+[PASS] pearson matches scipy n=5  :: got=0.580909724389986 ref=0.580909724389986
+[PASS] pearson matches scipy n=40  :: got=-0.187936492909147 ref=-0.187936492909147
+[PASS] spearman n=1 -> nan
+[PASS] spearman length mismatch -> nan
+[PASS] spearman constant x -> nan
+[NOTE] spearman with non-finite input  :: input=[nan, 1.0, 2.0] -> nan (no exception, no documentation)
+[NOTE] spearman with non-finite input  :: input=[inf, 1.0, 2.0] -> nan (no exception, no documentation)
+[PASS] signed zero ties average  :: ranks=[1.5, 1.5]
+
+Reference values (n=8, one tie group) for the report:
+  ranks x=[1.0, 2.5, 2.5, 4.0, 5.0, 6.0, 7.0, 8.0]
+  spearman=0.994029797388005 scipy=0.9940297973880049
+
+SUMMARY: 0 failing checks, 0 notes
+
+[stderr]
+chronofence\audits\_probe_util.py:51: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = stats.spearmanr(np.asarray(x, float), np.asarray(y, float)).statistic
+
+[exit 0]
+
+==============================================================================
+probe_02_dates.py
+==============================================================================
+[PASS] min_n=5 includes exactly 5
+[PASS] min_n=6 excludes 5
+[PASS] min_n=1 still drops n=1 (nan IC)
+[PASS] None/non-numeric/non-finite dropped by count  :: n=[6, 6]
+[PASS] missing score/outcome rows never contribute
+[PASS] numeric strings coerced  :: ic=[ICPoint(date='2025-01-31', n=6, ic=1.0)]
+[NOTE] bool scores accepted silently  :: float(True)=1.0; n=6
+[NOTE] constant-score date silently dropped  :: 2 dates in, 1 out; no warning/count returned
+[NOTE] constant-outcome date silently dropped  :: 2 dates in, 1 out
+[PASS] date parse date-only str  :: date=2025-01-31
+[PASS] date parse Z str  :: date=2025-01-31
+[PASS] date parse offset str  :: date=2025-01-31
+[PASS] date parse datetime obj  :: date=2025-01-31
+[PASS] date parse date obj  :: date=2025-01-31
+[PASS] date parse epoch int  :: date=2025-01-31
+[PASS] date parse slash fmt  :: date=2025-01-31
+[PASS] date parse compact fmt  :: date=2025-01-31
+[PASS] offset string collapses to UTC date (documented?)  :: 2025-01-31T23:30-05:00 -> 2025-02-01
+[PASS] same instant, two string forms merge into one date  :: dates=['2025-01-31'] n=[10]
+[PASS] missing as_of -> KeyError
+[PASS] naive datetime -> SchemaError
+[PASS] garbage date -> SchemaError
+[PASS] one bad date aborts the whole panel
+[PASS] dates sorted ascending
+[PASS] n equals group size
+[PASS] dates independent of row order
+[NOTE] equal-weighting of unequal dates  :: mean IC weights a 5-name date like a 40-name date; documented only by omission
+
+Reference: 6-name perfect IC = 1.0
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_03_permutation.py
+==============================================================================
+[PASS] same seed -> identical p  :: p=0.0033222591362126247
+[PASS] observed matches mean of per-date ICs  :: perm=0.494949494949 summary=0.494949494949
+[NOTE] p depends on input row order at fixed seed  :: p values=['0.0033', '0.0033', '0.0033', '0.0033', '0.0033', '0.0033']
+[PASS] row order invariance  :: distinct p=[0.0033222591362126247]
+[PASS] between-date level confounding is not mistaken for IC  :: observed=-0.068
+[PASS] no false positive on between-date confounding  :: p=0.541
+[PASS] two-sided symmetry (+/- observed)  :: p+=0.0025 p-=0.0025
+[PASS] strong positive signal detected  :: p=0.0024937655860349127
+[PASS] strong negative signal detected  :: p=0.0024937655860349127
+[PASS] p floor at n_perm=19  :: p=0.050000 floor=0.050000
+[PASS] p floor at n_perm=99  :: p=0.010000 floor=0.010000
+[PASS] p floor at n_perm=499  :: p=0.002000 floor=0.002000
+[NOTE] permutation budget bounds the verdict  :: with n_permutations<=19 the p-value floor 1/(n+1) >= 0.05, so 'detected' is unreachable
+[PASS] constant scores -> nan p, 0 draws  :: {'observed': nan, 'p_value': nan, 'n_permutations': 0}
+[PASS] empty rows -> nan p
+[PASS] min_n=4 admits a 4-row date  :: {'observed': 1.0, 'p_value': 0.09900990099009901, 'n_permutations': 100, 'null_mean': -0.042, 'null_sd': 0.5806962035419905, 't_null': 1.794397817041441, 'randomization_ci_low': -0.04200000000000004, 'randomization_ci_high': 1.0, 'block': 'date'}
+[PASS] min_n=5 drops a 4-row date
+[NOTE] n_permutations=0 -> p=nan  :: {'observed': 0.9642857142857143, 'p_value': nan, 'n_permutations': 0}
+[PASS] constant-score date is dropped by rank_ic_by_date  :: dates=3
+[PASS] permutation.observed equals summary mean when a date is degenerate  :: perm.observed=0.6 vs summary.mean=0.6
+[NOTE] degenerate date handling is inconsistent  :: rank_ic_by_date drops the date; permutation_test returns nan observed instead of dropping it
+[PASS] dates are equally weighted regardless of n  :: observed=0.000000 (n=20 IC=1.0 and n=5 IC=-1.0)
+[PASS] type-I rate of permutation test ~ 5%  :: rate=0.033 +-0.020 over 120 null panels
+
+Null calibration: 4/120 = 0.033; nominal 0.050, MC sd 0.0199
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_04_summary.py
+==============================================================================
+[PASS] mean  :: 0.300000000000000 vs 0.300000000000000
+[PASS] sd (n-1)  :: 0.151657508881031 vs 0.151657508881031
+[PASS] se  :: 0.061913918736689 vs 0.061913918736689
+[PASS] t  :: 4.845437118523 vs 4.845437118523
+[PASS] CI low
+[PASS] CI high
+[PASS] decisions
+[PASS] negative_dates
+[PASS] per_date serialized
+[PASS] empty -> zeros and nan
+[PASS] one date -> mean only
+[PASS] alpha=0.01 CI width  :: width=0.499292 expected=0.499292
+[PASS] alpha=0.05 CI width  :: width=0.318310 expected=0.318310
+[PASS] alpha=0.1 CI width  :: width=0.249519 expected=0.249519
+[PASS] alpha=0.2 CI width  :: width=0.182756 expected=0.182756
+  zero-variance IC=+1.00: mean=+1.00 sd=0.0 se=0.0 t=nan CI=[nan, nan] degenerate=True
+  zero-variance IC=-0.70: mean=-0.70 sd=1.2161883888976234e-16 se=4.965068306494546e-17 t=-1.409849687434041e+16 CI=[-0.7, -0.6999999999999997] degenerate=False
+  zero-variance IC=+0.00: mean=+0.00 sd=0.0 se=0.0 t=nan CI=[nan, nan] degenerate=True
+[PASS] zero variance -> t is nan and degenerate
+[PASS] zero variance zero mean -> nan t
+[NOTE] crossing a zero-variance check by float noise  :: identical IC=-0.7 gives sd=1.2e-16, t=-1.410e+16, degenerate=False
+[NOTE] zero-variance CI is a point  :: CI=[mean, mean] claims zero uncertainty; should be undefined or [-1, 1]
+[NOTE] one nan IC is dropped  :: dates=2 mean=0.5 sd=0.0 t=nan
+[PASS] nan IC is dropped
+[NOTE] ICs outside [-1,1] are dropped  :: dates=1 mean=0.500
+
+[PASS] t_critical with scipy == scipy.ppf  :: max err=0.00e+00
+  scipy blocked; fallback path:
+   {1: 12.706, 2: 4.303, 3: 3.182, 5: 2.571, 10: 2.228, 20: 2.086, 30: 2.042, 31: 2.0406, 40: 2.0225, 60: 2.0017, 100: 1.985, 500: 1.965}
+[NOTE] scipy-free fallback error  :: max abs err=0.0014 at df=40; df=1: 12.706 vs 12.706
+[PASS] table df<=30 is the published t table
+[PASS] fallback is never anti-conservative for df>30  :: {31: 0.00113, 40: 0.00142, 60: 0.00137, 100: 0.00103, 500: 0.00028}
+[PASS] fallback within 1% for df>30
+
+[NOTE] t-CI outside [-1,1] with 2 dates  :: 0/2000 panels (true mean 0.3, sd 0.15)
+[NOTE] t-CI outside [-1,1] with 3 dates  :: 0/2000 panels (true mean 0.3, sd 0.15)
+[NOTE] t-CI outside [-1,1] with 4 dates  :: 0/2000 panels (true mean 0.3, sd 0.15)
+[NOTE] t-CI outside [-1,1] with 6 dates  :: 0/2000 panels (true mean 0.3, sd 0.15)
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_05_power.py
+==============================================================================
+Type-I rate of power_simulation at effect=0 (draws=20000)
+[PASS] type-I n=2 ~ 5%  :: 0.0485 (MC sd 0.0015)
+[PASS] type-I n=3 ~ 5%  :: 0.0495 (MC sd 0.0015)
+[PASS] type-I n=4 ~ 5%  :: 0.0500 (MC sd 0.0015)
+[PASS] type-I n=6 ~ 5%  :: 0.0498 (MC sd 0.0015)
+[PASS] type-I n=12 ~ 5%  :: 0.0492 (MC sd 0.0015)
+[PASS] type-I n=24 ~ 5%  :: 0.0520 (MC sd 0.0015)
+[PASS] type-I n=60 ~ 5%  :: 0.0522 (MC sd 0.0015)
+[PASS] type-I n=8 alpha=0.01  :: 0.0101
+[PASS] type-I n=8 alpha=0.1  :: 0.1001
+
+Power at effect=0.2/0.35, n=6, sd=0.35 (draws=20000)
+[PASS] power(effect=0.2) matches noncentral t  :: sim=0.2084 exact=0.2081
+[PASS] power(effect=0.35) matches noncentral t  :: sim=0.5039 exact=0.5068
+
+MDES calibration: power_simulation at effect=mdes vs nominal 0.80
+  n=  3  mdes=1.0395  sim=0.741  exact=0.739  exact_mdes=1.1424
+  n=  4  mdes=0.7042  sim=0.765  exact=0.759  exact_mdes=0.7448
+  n=  6  mdes=0.4876  sim=0.782  exact=0.777  exact_mdes=0.5021
+  n=  8  mdes=0.3968  sim=0.789  exact=0.785  exact_mdes=0.4046
+  n= 12  mdes=0.3074  sim=0.796  exact=0.791  exact_mdes=0.3110
+  n= 24  mdes=0.2079  sim=0.798  exact=0.796  exact_mdes=0.2090
+  n= 48  mdes=0.1441  sim=0.799  exact=0.798  exact_mdes=0.1445
+  n= 96  mdes=0.1010  sim=0.802  exact=0.799  exact_mdes=0.1011
+[PASS] mdes delivers 80% power for n>=6  :: [(3, 0.739), (4, 0.759), (6, 0.777), (8, 0.785), (12, 0.791), (24, 0.796), (48, 0.798), (96, 0.799)]
+[NOTE] mdes is anti-conservative for small n  :: n=3: power@mdes=0.74, exact ratio=0.910; n=4: power@mdes=0.76, exact ratio=0.946
+[PASS] mdes refuses n=2 (observed sd is unusable)
+[PASS] power_simulation rejection == 95% CI excluding zero  :: 0/20000 mismatches (>= vs > at the boundary only)
+
+evaluate_run passes the observed sd into the power table / MDES
+  true power at effect=0.35: 0.507
+  reported power conditional on observed sd: median 0.555, p10 0.304, p90 0.934
+[NOTE] power is conditional on a noisy sd estimate  :: 42.9% of 6-date studies overstate power by >10 points; 10.8% understate by >20 points
+  true 80%-power MDES (sd=0.35, n=6): 0.502
+  reported MDES from observed sd: median 0.455, p10 0.272, p90 0.661
+[NOTE] reported MDES can be far below the true one  :: 7.3% of 6-date studies report MDES < half the true value
+
+[PASS] 'detected' threshold == |t|>5.144 (n=3)
+[PASS] 'detected' threshold == |t|>3.412 (n=6)
+[PASS] 'detected' threshold == |t|>3.043 (n=12)
+[NOTE] the 'underpowered' branch is a stricter test than the CI  :: 'suggestive but underpowered' fires when |t| > t_crit + 0.84, i.e. above the 95% CI threshold
+[PASS] mdes n<2 -> nan
+[PASS] mdes sd<=0 -> nan
+[PASS] power_simulation sd<=0 -> nan
+[PASS] power_simulation n<2 -> nan
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_06_verdict.py
+==============================================================================
+Scenario 1: two dates, mean IC 0.45, t ~ 3, CI crosses zero
+  dates=2 mean=0.451 t=3.00 crit(df=1)=12.706
+  95% CI=[-1.000, +1.000]  perm p=0.0365
+  verdict='null: no stable directional signal at this sample size'
+[PASS] CI and verdict agree (no 'detected' with a CI containing 0)  :: the audited revision gates on t_critical, so this contradiction is fixed
+
+Scenario 2: identical perfect panel, different --permutations budget
+  n_perm=   10: p=0.0909 verdict='detected: IC is distinguishable from zero at this N' mdes=0.033978876227398175
+  n_perm=   19: p=0.0500 verdict='detected: IC is distinguishable from zero at this N' mdes=0.033978876227398175
+  n_perm= 2000: p=0.0005 verdict='detected: IC is distinguishable from zero at this N' mdes=0.033978876227398175
+[PASS] verdict is invariant to the permutation budget  :: n_perm=10 -> 'detected: IC is distinguishable from zero at this N'; 19 -> 'detected: IC is distinguishable from zero at this N'; 2000 -> 'detected: IC is distinguishable from zero at this N'
+
+Scenario 3: mean IC .85, t ~ 26, CI excludes 0, permutation budget 19
+  mean=0.819 t=46.3 CI=[0.774,0.865]
+  verdict p_floor=0.05: 'detected: IC is distinguishable from zero at this N'
+  verdict p_2000:      'detected: IC is distinguishable from zero at this N'
+[PASS] strong CI-significant result is detected  :: t=46, CI excludes 0, but verdict='detected: IC is distinguishable from zero at this N'
+[NOTE] two labels for one dataset  :: same rows: 'detected: IC is distinguishable from zero at this N' vs 'detected: IC is distinguishable from zero at this N'
+
+Scenario 3b: CI excludes zero, permutation budget 19, label check
+  mean=0.503 sd=0.470 t=2.63 CI=[0.011,0.996] p=0.0500
+  mdes=0.654 verdict='detected: IC is distinguishable from zero at this N'
+  HAC t=+2.33 CI=[-0.052,+1.000] entity-block p=0.050
+[PASS] report exposes the interval behind the verdict  :: the OLS interval can exclude zero while the HAC interval includes it
+
+Scenario 4: zero between-date variance, default budget
+  t=nan CI=[nan, nan] mdes=nan verdict='degenerate: zero between-date variance; not evidence'
+  report line: - Mean rank IC: +1.000 (iid t degenerate; 95% CI [+nan, +nan])
+[PASS] zero-variance CI is undefined  :: a zero-variance panel no longer reports a finite zero-width interval
+
+Scenario 5: resolved_rows counts rows that never enter an IC
+  rows=48 resolved_rows=46 ic_rows=46 ic.decisions=46
+[PASS] report distinguishes resolved rows from IC rows  :: the verdict now exposes ic_rows alongside resolved_rows
+[PASS] dead 'detected' field is gone  :: was computed at 399-403 and never returned; removed in the 0b3d02e0 revision
+
+Scenario 7: reported MDES_80 from a near-constant six-date panel
+  observed sd=0.05889, reported MDES_80=0.0820
+  80%-power MDES if sd were 0.35 (n=6): 0.488
+[NOTE] MDES_80 is computed from the observed sd  :: a near-constant panel reports an MDES an order of magnitude below the design's real one
+
+Scenario 8: type-I rate of the full verdict on null panels (6 dates x 12 names)
+[PASS] verdict false-positive rate is near 5%  :: FPR=0.025 +-0.020
+[NOTE] no multiplicity control across runs  :: with 120 null runs the gate fired 3 times; P(>=1 'detected' in 20 independent null runs) ~ 40%
+
+Scenario 9: persistent entity effects (6 dates, 40 names, zero population IC)
+  verdict 'detected': 6/100
+  iid 95% CI covers the true population IC (0): 56/100
+  entity-block randomization CI covers 0: 94/100
+  entity-block permutation rejects at 5%: 6/100
+[PASS] verdict false-positive rate under clustering <= 10%  :: detected=6%
+[PASS] entity-block randomization CI covers ~95%  :: coverage=94%
+[NOTE] iid interval is not the clustered interval  :: the iid 95% CI covers 0 in only 56% of the same panels
+
+Scenario 11: binary outcomes, t significant but permutation p > 0.05
+  found at trial 12: mean=+0.244 t=+2.85 CI=[+0.024,+0.464] perm p=0.162
+  verdict='borderline: CI excludes zero but the permutation null does not'
+[PASS] verdict agrees with the reported permutation p  :: the report shows p > 0.05 next to 'detected'
+
+Scenario 10: one date / no dates
+  dates=1 verdict='insufficient dates' power.sd_between_dates=nan mdes_80=nan
+[PASS] sd_between_dates is not invented for a single date  :: the undefined sd is passed through as nan
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_07_probability.py
+==============================================================================
+[PASS] brier matches numpy  :: 0.15812500000000002 vs 0.15812500000000002
+[PASS] log_loss matches numpy  :: 0.47228795380917615 vs 0.47228795380917615
+[PASS] brier perfect forecasts -> 0
+[PASS] log_loss perfect forecasts ~ 0
+[NOTE] log_loss perfect with default eps  :: p=1,y=1 -> 1.000e-12; a confident miss costs 27.6
+
+Misaligned / invalid inputs:
+  probs longer     brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  outcomes longer  brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  empty outcomes   brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  empty probs      brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  p > 1            brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  p < 0            brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  y = 2            brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+  y = 0.5          brier=('err', 'ValueError') log_loss=('err', 'ValueError')
+[PASS] brier raises on length mismatch
+[PASS] brier raises when outcomes are empty
+[PASS] log_loss raises when outcomes are empty
+[PASS] brier raises on p outside [0,1]
+[PASS] brier raises on non-binary outcomes
+[PASS] log_loss raises on non-binary outcomes
+[PASS] both empty -> nan
+
+[NOTE] brier numpy input  :: ('err', 'ValueError')
+[NOTE] log_loss numpy input  :: ('err', 'ValueError')
+
+  rows=10 (requested 10); total n=9.0 of 9
+   [0.0,0.1) n=2 pbar=0.0250 rate=0.000
+   [0.1,0.2) n=1 pbar=0.1100 rate=0.000
+   [0.2,0.3) n=1 pbar=0.2900 rate=1.000
+   [0.3,0.4) n=1 pbar=0.3000 rate=0.000
+   [0.4,0.5) n=0 pbar=nan rate=nan
+   [0.5,0.6) n=1 pbar=0.5500 rate=1.000
+   [0.6,0.7) n=0 pbar=nan rate=nan
+   [0.7,0.8) n=1 pbar=0.7900 rate=1.000
+   [0.8,0.9) n=0 pbar=nan rate=nan
+   [0.9,1.0) n=2 pbar=0.9950 rate=1.000
+[PASS] calibration sums to the inputs
+[PASS] calibration reports every bin (including empty)  :: returns 10 rows, including empty bins
+[PASS] calibration boundary p=0.30 lands in [0.3,0.4)
+[PASS] calibration raises on out-of-range p
+[PASS] calibration raises on bins < 1
+[PASS] bin mean probability correct  :: 0.29 vs 0.29
+[PASS] bin observed rate correct
+[NOTE] no ECE / reliability summary  :: calibration_table returns raw bins only; no scalar calibration error
+
+  brier with nan -> ('err', 'ValueError')
+  log_loss with nan -> ('err', 'ValueError')
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_08_coverage.py
+==============================================================================
+Coverage of the nominal 95% between-date t CI (2000 panels each)
+dates  names  rhoP  rhoS  coverage  mean width implausible
+    3      8   0.0 0.000    0.950       1.439       0.0%  OK
+    3      8   0.3 0.288    0.948       1.343       0.0%  OK
+    3     20   0.0 0.000    0.943       1.008       0.0%  OK
+    3     20   0.3 0.288    0.953       0.936       0.0%  OK
+    3     60   0.0 0.000    0.954       0.570       0.0%  OK
+    3     60   0.3 0.288    0.950       0.530       0.0%  OK
+    6      8   0.0 0.000    0.945       0.763       0.0%  OK
+    6      8   0.3 0.288    0.956       0.719       0.0%  OK
+    6     20   0.0 0.000    0.954       0.462       0.0%  OK
+[PASS] coverage >= 90% (dates=6, names=20, rho=0.0)  :: coverage=0.954 of the true Spearman 0.000, MC sd=0.0049
+    6     20   0.3 0.288    0.947       0.429       0.0%  OK
+[PASS] coverage >= 90% (dates=6, names=20, rho=0.3)  :: coverage=0.947 of the true Spearman 0.288, MC sd=0.0049
+    6     60   0.0 0.000    0.950       0.259       0.0%  OK
+    6     60   0.3 0.288    0.952       0.241       0.0%  OK
+   12      8   0.0 0.000    0.949       0.473       0.0%  OK
+   12      8   0.3 0.288    0.946       0.446       0.0%  OK
+   12     20   0.0 0.000    0.953       0.287       0.0%  OK
+   12     20   0.3 0.288    0.948       0.266       0.0%  OK
+   12     60   0.0 0.000    0.949       0.162       0.0%  OK
+   12     60   0.3 0.288    0.953       0.152       0.0%  OK
+   30      8   0.0 0.000    0.947       0.472       0.0%  OK
+   30      8   0.3 0.288    0.954       0.446       0.0%  OK
+   30     20   0.0 0.000    0.955       0.287       0.0%  OK
+   30     20   0.3 0.288    0.954       0.268       0.0%  OK
+   30     60   0.0 0.000    0.949       0.162       0.0%  OK
+   30     60   0.3 0.288    0.950       0.151       0.0%  OK
+[NOTE] coverage is the estimand question  :: the CI is for the mean of the realized date ICs; coverage above is for the population IC that generated the panel
+
+Effect of cross-date dependence on the same 95% CI (6 dates, 40 names, rho=0)
+  latent persistence phi=0.0: coverage=0.950
+  latent persistence phi=0.5: coverage=0.940
+  latent persistence phi=0.9: coverage=0.723
+[FAIL] coverage survives persistent latent effects  :: coverage=0.72 at phi=0.9
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]
+
+==============================================================================
+probe_09_hac.py
+==============================================================================
+[PASS] newey_west_se matches statsmodels n=6, lag=1  :: 0.360304523810 vs 0.360304523810
+[PASS] newey_west_se matches statsmodels n=12, lag=2  :: 0.137429893375 vs 0.137429893375
+[PASS] newey_west_se matches statsmodels n=40, lag=3  :: 0.161008908325 vs 0.161008908325
+[PASS] newey_west_se matches statsmodels n=120, lag=4  :: 0.081285489914 vs 0.081285489914
+
+iid: se_hac / se_ols (biased gamma0 uses 1/n)
+  n=  3 lag=1: mean ratio=0.654, type-I of HAC t=0.117
+  n=  6 lag=1: mean ratio=0.820, type-I of HAC t=0.095
+[FAIL] HAC t type-I at n=6 is near 5%  :: 0.095 (MC sd 0.003)
+  n= 12 lag=2: mean ratio=0.863, type-I of HAC t=0.107
+  n= 24 lag=2: mean ratio=0.926, type-I of HAC t=0.072
+  n= 60 lag=3: mean ratio=0.958, type-I of HAC t=0.070
+
+AR(1) date ICs: se_hac vs the true long-run SE, 95% HAC CI coverage
+  rho=0.0 n=  6 lag=1: se_hac/true=0.782, coverage=0.900
+  rho=0.0 n= 12 lag=2: se_hac/true=0.837, coverage=0.899
+  rho=0.0 n= 24 lag=2: se_hac/true=0.913, coverage=0.915
+  rho=0.0 n= 48 lag=3: se_hac/true=0.943, coverage=0.935
+  rho=0.5 n=  6 lag=1: se_hac/true=0.439, coverage=0.747
+  rho=0.5 n= 12 lag=2: se_hac/true=0.569, coverage=0.764
+  rho=0.5 n= 24 lag=2: se_hac/true=0.675, coverage=0.820
+  rho=0.5 n= 48 lag=3: se_hac/true=0.758, coverage=0.863
+  rho=0.9 n=  6 lag=1: se_hac/true=0.097, coverage=0.367
+[FAIL] HAC CI covers under rho=0.9, n=6  :: coverage=0.367; lag-1 HAC captures only part of the dependence
+  rho=0.9 n= 12 lag=2: se_hac/true=0.163, coverage=0.398
+  rho=0.9 n= 24 lag=2: se_hac/true=0.229, coverage=0.431
+  rho=0.9 n= 48 lag=3: se_hac/true=0.325, coverage=0.520
+
+  lag rule: {3: 1, 6: 1, 7: 1, 8: 2, 12: 2, 27: 3, 64: 3, 125: 4}
+[PASS] lag grows with n
+
+  wiring: se=0.0833 se_hac=n/a t=5.000 t_hac=5.571 lag=1
+[PASS] summarize_ic exposes the HAC interval
+
+SUMMARY: 0 failing checks, 0 notes
+
+[exit 0]

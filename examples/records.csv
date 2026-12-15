@@ -1,0 +1,5 @@
+logical_id,source,kind,event_time,published_at,text,entity,version
+AAA-2025-Q1,sec-edgar,10-Q,2025-03-31,2025-05-02,"AAA quarterly revenue grew 4 percent.","AAA",1
+BBB-2025-Q1,sec-edgar,10-Q,2025-03-31,2025-05-05,"BBB quarterly revenue fell 2 percent.","BBB",1
+CCC-2025-Q1,sec-edgar,10-Q,2025-03-31,2025-05-07,"CCC quarterly revenue was flat.","CCC",1
+AAA-2025-Q1,sec-edgar,10-Q,2025-03-31,2026-02-14,"AAA restated prior-quarter revenue.","AAA",2

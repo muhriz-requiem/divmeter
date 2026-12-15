@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronofence"
+version = "0.1.2"
+description = "Point-in-time data, leakage audits, and reproducible evaluation for AI forecasting."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Muhriz Bin Mohammad Harith" }]
+keywords = [
+  "point-in-time",
+  "lookahead",
+  "llm",
+  "evaluation",
+  "finance",
+  "research",
+  "reproducibility",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.optional-dependencies]
+stats = ["numpy>=1.26", "scipy>=1.11"]
+dev = ["pytest>=8", "numpy>=1.26", "scipy>=1.11"]
+
+[project.scripts]
+chronofence = "chronofence.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["chronofence*"]
+
+[tool.setuptools.package-data]
+chronofence = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

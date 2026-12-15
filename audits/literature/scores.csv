@@ -1,0 +1,6 @@
+paper_id,short_name,version_read,read_date,d1,d2,d3,d4,d5,d6,d7,total,band,binding_gap,locator
+P1,chrono-llm,arXiv 2502.21206v3,2026-12-14,2,2,0,1,2,2,1,10,rebuildable-partial,no cost model or MDES; raw Dow Jones/CRSP licensed,audits/literature/p1-chrono-llm/boundary.md
+P2,marketsenseai,arXiv 2502.00415v2,2026-12-14,1,1,1,1,0,0,1,5,partially-auditable,decision day/publication times/cutoff/membership/full cost stack,audits/literature/p2-marketsenseai/boundary.md
+P3,finagent,arXiv 2402.18485v3,2026-12-14,1,1,0,0,0,1,1,4,partially-auditable,execution instant/cost model/cutoff,audits/literature/p3-finagent/boundary.md
+P4,fincon,arXiv 2407.06567v3,2026-12-14,1,1,0,0,0,1,1,4,partially-auditable,execution instant/cost model/snapshot/42-stock pool,audits/literature/p4-fincon/boundary.md
+P5,finben,arXiv 2402.12659v2,2026-12-14,0,0,0,1,0,1,0,2,unauditable,no common decision instant (benchmark),audits/literature/p5-finben/boundary.md
