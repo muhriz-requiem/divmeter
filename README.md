@@ -257,6 +257,7 @@ Runs are not append-only: a same-config rerun updates the manifest. Use a distin
 
 - 172 tests passing, including the temporal-, EDGAR-, FRED-, security-, statistics-, integrity-, hardening-, premise-fix-, tooling-independence, literature-score, docs-link, and replication-manifest regressions.
 - Separate agent audits (not human peer review) and their fix status live in [`audits/README.md`](audits/README.md).
+- A synthetic leakage-inflation calibration pilot (2026-12-15) is in [`research/leakage-inflation/`](research/leakage-inflation/README.md): asserted-timestamp leaks can inflate IC and pass `verify`; `strict=False` future records are invalidated.
 - A ten-minute case study is in [`PORTFOLIO.md`](PORTFOLIO.md).
 - No runtime dependencies for the core. SciPy is optional; without it, the scorer uses a t table and, above 30 degrees of freedom, a normal approximation.
 - `docs/LIMITATIONS.md` lists fixed issues, residual limits, and the frozen roadmap layers.
