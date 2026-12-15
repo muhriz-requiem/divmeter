@@ -159,12 +159,29 @@ def _assert_arm(mechanism: str, arm: str) -> None:
         "fiscal_join": {"honest", "leaky"},
         "event_news": {"honest", "leaky"},
         "restatement": {"honest", "leaky_asserted", "leaky_fence_off"},
+        "same_instant": {"honest", "leaky"},
     }
     if mechanism not in valid or arm not in valid[mechanism]:
         raise ValueError(f"unknown mechanism/arm: {mechanism}/{arm}")
 
 
-def build_store(panel: Panel, mechanism: str, arm: str) -> Store:
+def _leaked_at(seed: int, t: int, i: int, coverage: float) -> bool:
+    """Deterministic, nested leak assignment independent of outcome values."""
+
+    if coverage >= 1.0:
+        return True
+    if coverage <= 0.0:
+        return False
+    return random.Random(f"{seed}:{t}:{i}:coverage").random() < coverage
+
+
+def build_store(
+    panel: Panel,
+    mechanism: str,
+    arm: str,
+    *,
+    coverage: float = 1.0,
+) -> Store:
     """Build one synthetic store for a mechanism and arm.
 
     The leak record carries a noisy future-dependent value. Only its metadata
@@ -182,9 +199,17 @@ def build_store(panel: Panel, mechanism: str, arm: str) -> Store:
       Honest leaves v2 published after the decision; leaky_asserted stamps v2
       before the decision; leaky_fence_off keeps the true date and uses
       strict=False.
+    * same_instant: both arms store only same-time records; the leaky arm adds
+      a same-instant outcome proxy. The runner uses horizon_days=0 for this
+      mechanism.
+
+    ``coverage`` is the fraction of entity-dates with a leak record. Assignment
+    is deterministic and nested across coverage levels.
     """
 
     _assert_arm(mechanism, arm)
+    if not 0.0 <= coverage <= 1.0:
+        raise ValueError("coverage must be in [0, 1]")
     store = Store(":memory:")
     records: list[SourceRecord] = []
     for t, date in enumerate(panel.dates):
@@ -192,6 +217,36 @@ def build_store(panel: Panel, mechanism: str, arm: str) -> Store:
             x = panel.x[t][i]
             leak = panel.leak[t][i]
             as_of_tag = iso(date)
+            include_leak = _leaked_at(panel.seed, t, i, coverage)
+            if mechanism == "same_instant":
+                records.append(
+                    SourceRecord(
+                        logical_id=f"public-{t:03d}-{entity}",
+                        source="synthetic-public",
+                        kind="signal",
+                        event_time=date,
+                        published_at=date,
+                        text="Public signal available at the decision time.",
+                        payload={"entity": entity, "as_of": as_of_tag, "signal": x},
+                    )
+                )
+                if arm == "leaky" and include_leak:
+                    records.append(
+                        SourceRecord(
+                            logical_id=f"nowcast-{t:03d}-{entity}",
+                            source="synthetic-nowcast",
+                            kind="nowcast",
+                            event_time=date,
+                            published_at=date,
+                            text="Same-instant outcome proxy.",
+                            payload={
+                                "entity": entity,
+                                "as_of": as_of_tag,
+                                "leak_signal": leak,
+                            },
+                        )
+                    )
+                continue
             if mechanism == "restatement":
                 logical_id = f"fundamental-{t:03d}-{entity}"
                 records.append(
@@ -218,22 +273,23 @@ def build_store(panel: Panel, mechanism: str, arm: str) -> Store:
                     v2_published = date + timedelta(days=5)
                 else:  # pragma: no cover - guarded by _assert_arm
                     raise AssertionError(arm)
-                records.append(
-                    SourceRecord(
-                        logical_id=logical_id,
-                        source="synthetic-fundamentals",
-                        kind="10-Q",
-                        event_time=date - timedelta(days=10),
-                        published_at=v2_published,
-                        version=2,
-                        text="Restated filing value.",
-                        payload={
-                            "entity": entity,
-                            "as_of": as_of_tag,
-                            "leak_signal": leak,
-                        },
+                if include_leak:
+                    records.append(
+                        SourceRecord(
+                            logical_id=logical_id,
+                            source="synthetic-fundamentals",
+                            kind="10-Q",
+                            event_time=date - timedelta(days=10),
+                            published_at=v2_published,
+                            version=2,
+                            text="Restated filing value.",
+                            payload={
+                                "entity": entity,
+                                "as_of": as_of_tag,
+                                "leak_signal": leak,
+                            },
+                        )
                     )
-                )
                 continue
 
             records.append(
@@ -274,21 +330,22 @@ def build_store(panel: Panel, mechanism: str, arm: str) -> Store:
                 published_at = event_time
             else:  # pragma: no cover - guarded by _assert_arm
                 raise AssertionError(arm)
-            records.append(
-                SourceRecord(
-                    logical_id=logical_id,
-                    source=source,
-                    kind=kind,
-                    event_time=event_time,
-                    published_at=published_at,
-                    text="Future-dependent record.",
-                    payload={
-                        "entity": entity,
-                        "as_of": as_of_tag,
-                        "leak_signal": leak,
-                    },
+            if include_leak:
+                records.append(
+                    SourceRecord(
+                        logical_id=logical_id,
+                        source=source,
+                        kind=kind,
+                        event_time=event_time,
+                        published_at=published_at,
+                        text="Future-dependent record.",
+                        payload={
+                            "entity": entity,
+                            "as_of": as_of_tag,
+                            "leak_signal": leak,
+                        },
+                    )
                 )
-            )
     store.add_sources(records)
     return store
 
@@ -324,6 +381,7 @@ def run_arm(
     mechanism: str,
     arm: str,
     *,
+    coverage: float = 1.0,
     n_permutations: int = 199,
     power_draws: int = 50,
 ) -> dict[str, Any]:
@@ -332,8 +390,9 @@ def run_arm(
         (mechanism == "future_record" and arm == "leaky")
         or (mechanism == "restatement" and arm == "leaky_fence_off")
     )
-    store = build_store(panel, mechanism, arm)
-    run_id = f"{mechanism}-{arm}-seed{panel.seed}"
+    horizon_days = 0 if mechanism == "same_instant" else HORIZON_DAYS
+    store = build_store(panel, mechanism, arm, coverage=coverage)
+    run_id = f"{mechanism}-{arm}-cov{coverage:g}-seed{panel.seed}"
     runner = Runner(
         store,
         CallableModel(synthetic_model, id="synthetic-agent", version="1"),
@@ -341,7 +400,7 @@ def run_arm(
         parser=parse_score,
         strict=strict,
         cache=False,
-        horizon_days=HORIZON_DAYS,
+        horizon_days=horizon_days,
     )
     started = time.perf_counter()
     result = runner.run(panel.dates, panel.entities, run_id=run_id)
@@ -351,7 +410,7 @@ def run_arm(
     for decision in decisions:
         t = date_index[decision.as_of]
         i = entity_index[decision.entity]
-        resolved_at = panel.dates[t] + timedelta(days=HORIZON_DAYS)
+        resolved_at = panel.dates[t] + timedelta(days=horizon_days)
         store.set_outcome(decision.decision_id, panel.y[t][i], resolved_at)
     report = evaluate_run(
         store,
@@ -378,6 +437,8 @@ def run_arm(
         "beta": panel.beta,
         "rho": panel.rho,
         "leak_strength": panel.rho,
+        "leak_coverage": coverage,
+        "horizon_days": horizon_days,
         "expected_ic_honest": spearman_from_pearson(panel.beta),
         "expected_ic_leak": spearman_from_pearson(panel.rho),
         "run_id": run_id,
@@ -451,6 +512,50 @@ def run_dose_response(seed: int, n_dates: int, n_entities: int) -> list[dict[str
             )
         )
     return rows
+
+
+def run_exposure(seed: int, n_dates: int, n_entities: int) -> list[dict[str, Any]]:
+    """Partial-leak curve: share of entity-dates that carry the leak record."""
+
+    panel = make_panel(seed, n_dates, n_entities, beta=0.10, rho=0.50)
+    rows: list[dict[str, Any]] = [
+        run_arm(
+            panel,
+            "fiscal_join",
+            "honest",
+            coverage=1.0,
+            n_permutations=499,
+            power_draws=100,
+        )
+    ]
+    for coverage in (0.0, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0):
+        rows.append(
+            run_arm(
+                panel,
+                "fiscal_join",
+                "leaky",
+                coverage=coverage,
+                n_permutations=499,
+                power_draws=100,
+            )
+        )
+    return rows
+
+
+def run_overlap_probe(seed: int, n_dates: int, n_entities: int) -> list[dict[str, Any]]:
+    """Zero-horizon same-instant outcome probe (evaluation leakage)."""
+
+    panel = make_panel(seed, n_dates, n_entities, beta=0.10, rho=0.50)
+    return [
+        run_arm(
+            panel,
+            "same_instant",
+            arm,
+            n_permutations=499,
+            power_draws=100,
+        )
+        for arm in ("honest", "leaky")
+    ]
 
 
 def run_replication(
@@ -530,44 +635,66 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.mode == "smoke":
         primary = run_primary(seed=7, n_dates=8, n_entities=8)
         dose = run_dose_response(seed=7, n_dates=8, n_entities=8)
+        exposure = run_exposure(seed=7, n_dates=8, n_entities=8)
+        overlap = run_overlap_probe(seed=7, n_dates=8, n_entities=8)
         replication = run_replication(seeds=(0, 1), n_dates=8, n_entities=8)
         out = args.out / "smoke"
+        config = {"mode": "smoke"}
     else:
         primary = run_primary(seed=20261215, n_dates=30, n_entities=30)
         dose = run_dose_response(seed=20261215, n_dates=24, n_entities=24)
+        exposure = run_exposure(seed=20261215, n_dates=24, n_entities=24)
+        overlap = run_overlap_probe(seed=20261215, n_dates=24, n_entities=24)
         replication = run_replication(
             seeds=tuple(range(10)), n_dates=20, n_entities=20
         )
         out = args.out
-
-    out.mkdir(parents=True, exist_ok=True)
-    write_csv(out / "primary.csv", primary)
-    write_csv(out / "dose_response.csv", dose)
-    write_csv(out / "replication.csv", replication)
-    replication_summary = summarize_replication(replication)
-    payload = {
-        "mode": args.mode,
-        "chronofence_version": "0.1.2",
-        "config": {
+        config = {
             "question": QUESTION,
             "start": iso(START),
             "step_days": STEP_DAYS,
             "horizon_days": HORIZON_DAYS,
             "primary": {"seed": 20261215, "n_dates": 30, "n_entities": 30, "beta": 0.10, "rho": 0.50},
             "dose_response": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": [0.0, 0.25, 0.50, 0.75]},
+            "exposure": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "coverage": [0.0, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0]},
+            "overlap_probe": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "horizon_days": 0},
             "replication": {"seeds": list(range(10)), "n_dates": 20, "n_entities": 20, "beta": [0.0, 0.10], "rho": 0.50, "mechanism": "fiscal_join", "arms": ["honest", "leaky"]},
         }
-        if args.mode == "pilot"
-        else {"mode": "smoke"},
+
+    out.mkdir(parents=True, exist_ok=True)
+    write_csv(out / "primary.csv", primary)
+    write_csv(out / "dose_response.csv", dose)
+    write_csv(out / "exposure.csv", exposure)
+    write_csv(out / "overlap_probe.csv", overlap)
+    write_csv(out / "replication.csv", replication)
+    replication_summary = summarize_replication(replication)
+    payload = {
+        "mode": args.mode,
+        "chronofence_version": "0.1.2",
+        "config": config,
         "primary": primary,
         "dose_response": dose,
+        "exposure": exposure,
+        "overlap_probe": overlap,
         "replication": replication,
         "replication_summary": replication_summary,
     }
     (out / "study.json").write_text(
         json.dumps(_jsonable(payload), indent=2), encoding="utf-8"
     )
-    print(json.dumps(_jsonable({k: payload[k] for k in ("mode", "primary", "dose_response", "replication_summary")}), indent=2))
+    print(
+        json.dumps(
+            _jsonable(
+                {
+                    "mode": payload["mode"],
+                    "exposure": exposure,
+                    "overlap_probe": overlap,
+                    "replication_summary": replication_summary,
+                }
+            ),
+            indent=2,
+        )
+    )
     return 0
 
 

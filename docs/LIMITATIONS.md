@@ -71,6 +71,12 @@ implementation** and **limits of the current evidence**. It describes 0.1.2.
 - **Date-only means midnight UTC.** A day-stamped decision does not see an
   intraday filing or article from later that day. Use timestamps for both the
   record and the decision, or accept the UTC-midnight convention.
+- **Zero-horizon outcomes have no stored horizon.** With `horizon_days=0`,
+  Runner stores `horizon_end=None`; an outcome resolved at the decision instant
+  is not flagged as a horizon overlap. A zero-horizon run is a nowcast, not a
+  forward-window forecast. The synthetic probe in
+  [`research/leakage-inflation/`](../research/leakage-inflation/README.md)
+  documents this boundary.
 - **EDGAR acceptance time is an Eastern-assumed parse, not a live-verified
   boundary.** SEC submissions JSON is treated as America/New_York wall time
   even when it ends in `Z`; it is not yet validated against the SGML header or

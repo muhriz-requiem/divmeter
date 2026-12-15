@@ -18,6 +18,9 @@ IC inflation; it is whether Chronofence catches the leak:
 - A **mis-stated timestamp** — a fiscal-date join, an event-date news stamp, or
   an asserted restatement date — produces the same inflated IC with **0 leakage
   errors**, passes `verify`, and reaches a `detected` verdict.
+- A **zero-horizon same-instant nowcast** (`horizon_days=0`) using a same-time
+  outcome proxy also has 0 leakage errors, 0 flagged horizon overlaps, passes
+  `verify`, and reaches `detected`; no `horizon_end` is stored for the run.
 
 `verify` passing means the stored run is internally consistent; it is not a
 claim that the timestamps are true.
@@ -64,6 +67,44 @@ The observed IC tracks the bivariate-normal expectation
 `(6/pi) * asin(rho/2)`. All observed values are slightly below expectation at
 these sample sizes.
 
+## Partial exposure
+
+`fiscal_join` asserted leak; 24 dates x 24 entities = 576 decisions; one panel
+(`beta=0.10`, `rho=0.50`, seed `20261215`); coverage is the share of
+entity-dates carrying the leak record, selected independently of outcomes. All
+runs have 0 leakage errors and pass `verify`.
+
+| Leak coverage | Mean IC | t | Entity-block p | Verdict |
+|---:|---:|---:|---:|---|
+| 0% (equal to honest baseline) | 0.093 | 2.24 | 0.032 | detected |
+| 5% | 0.110 | 2.59 | 0.010 | detected |
+| 10% | 0.123 | 2.65 | 0.002 | detected |
+| 25% | 0.176 | 3.92 | 0.002 | detected |
+| 50% | 0.294 | 11.11 | 0.002 | detected |
+| 75% | 0.374 | 12.74 | 0.002 | detected |
+| 100% | 0.459 | 12.57 | 0.002 | detected |
+
+The honest baseline is already detected at this panel size and signal strength,
+so this curve shows point-estimate inflation, not a verdict flip: 10% coverage
+adds about 0.030 IC; 50% adds about 0.202; 100% adds about 0.366.
+
+## Same-instant probe
+
+`horizon_days=0`, 24 dates x 24 entities = 576 decisions; `beta=0.10`,
+`rho=0.50`, seed `20261215`. The leaky arm adds a record published at the
+decision instant containing a same-instant outcome proxy.
+
+| Arm | Mean IC | t | Leakage errors | Horizon overlaps | `verify` | Verdict |
+|---|---:|---:|---:|---:|---|---|
+| honest | 0.093 | 2.24 | 0 | 0 | pass | detected |
+| same-instant proxy | **0.459** | 12.57 | **0** | **0** | pass | **detected** |
+
+Because `horizon_days=0`, Runner stores no `horizon_end`. The run is not
+flagged as an outcome-window overlap, and the score passes `verify` with zero
+leakage errors. This is an evaluation-design gap to state explicitly: a
+zero-horizon "forecast" is a nowcast, and the scorer does not treat the missing
+forward window as an error.
+
 ## Replication check
 
 `fiscal_join` asserted leak vs honest; seeds 0–9; 20 dates x 20 entities = 400
@@ -91,9 +132,10 @@ the leakage audit, and `verify` while producing the same inflated score.
 
 **Does not show:** that any published paper leaks, that real pipelines have this
 leak rate, or that an LLM would use a leaked feature the way this deterministic
-agent does. It also does not cover survivorship, outcome-window overlap, or
-model pretraining contamination. The full caveats are in
-[`protocol.md`](protocol.md).
+agent does. The exposure curve is one panel with a nested random subset, not a
+selection model. The same-instant probe is a zero-horizon nowcast, not a
+forward-return test. Survivorship and model pretraining contamination are not
+covered. The full caveats are in [`protocol.md`](protocol.md).
 
 ## Files
 
@@ -103,4 +145,6 @@ model pretraining contamination. The full caveats are in
 - [`results/study.json`](results/study.json) — full machine-readable results.
 - [`results/primary.csv`](results/primary.csv),
   [`results/dose_response.csv`](results/dose_response.csv),
+  [`results/exposure.csv`](results/exposure.csv),
+  [`results/overlap_probe.csv`](results/overlap_probe.csv),
   [`results/replication.csv`](results/replication.csv) — flat tables.
