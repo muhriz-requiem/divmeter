@@ -1,0 +1,4 @@
+series_id,release_id,release_name,window_start,window_end,n_vintages,n_release_dates,n_matched,n_vintages_without_release_date,n_release_dates_without_vintage
+GDPC1,53,Gross Domestic Product,2019-01-01,2023-12-31,59,66,59,0,7
+UNRATE,50,Employment Situation,2019-01-01,2023-12-31,60,61,60,0,1
+CPIAUCSL,10,Consumer Price Index,2019-01-01,2023-12-31,65,65,65,0,0

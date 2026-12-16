@@ -1,0 +1,4 @@
+series_id,release_day,day_before,latest_observation_before_release,latest_observation_on_release_day,new_observation_visible_on_release_day,visible_records_before_release,visible_records_on_release_day,published_at_basis_values,audit_errors_before_release,audit_warnings_before_release,audit_codes_before_release,audit_errors_on_release_day,audit_warnings_on_release_day,audit_codes_on_release_day
+GDPC1,2019-02-28,2019-02-27,2018-07-01,2018-10-01,True,3,4,['vintage_date'],0,0,{},0,0,{}
+UNRATE,2019-01-04,2019-01-03,2018-11-01,2018-12-01,True,11,12,['vintage_date'],0,0,{},0,0,{}
+CPIAUCSL,2019-01-11,2019-01-10,2018-11-01,2018-12-01,True,11,12,['vintage_date'],0,0,{},0,0,{}

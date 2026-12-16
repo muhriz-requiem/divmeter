@@ -84,8 +84,12 @@ implementation** and **limits of the current evidence**. It describes 0.1.2.
   truly UTC; no test compares against a live header.
 - **Explicit FRED vintages are date-level.** A same-day release enters a
   snapshot at 00:00 UTC; only the latest query adds the conservative
-  `+1 day +5h` lag. Neither is a release timestamp. Only `GDP` at `2019-01-31`
-  has been live-verified; ALFRED vintage-vs-release semantics remain unverified.
+  `+1 day +5h` lag. Neither is a release timestamp. The live vintage pilot in
+  [`research/fred-vintage/`](../research/fred-vintage/README.md) verifies the
+  explicit-vintage boundary and date-level release-calendar agreement for
+  `GDPC1`, `UNRATE`, and `CPIAUCSL` in 2019–2023; whether ALFRED's vintage
+  date is the source release date or its load date remains unverified, and a
+  mis-stamped latest join still passes the metadata audit.
 - **Revisions are selected by `(published_at, version)` per `logical_id`.**
   Two unrelated facts with the same `logical_id` collapse into one chain;
   case-only differences are warned, not repaired.

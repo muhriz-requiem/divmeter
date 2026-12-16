@@ -66,7 +66,7 @@
 ## Research agenda
 
 1. **Audit the literature.** How many published LLM-finance results survive a strict fence? *In progress: five pilots, 1/5 rebuildable-partial, 3/5 partial, 1/5 unauditable; P1's Table 8/7 re-ran (Stage 4); no Stage 3 context rebuild yet. See `audits/literature/SYNTHESIS.md`.*
-2. **Measure the leak.** What is the distribution of IC inflation from common pipeline bugs?
+2. **Measure the leak.** What is the distribution of IC inflation from common pipeline bugs? *In progress: deterministic synthetic calibration in `research/leakage-inflation/` (not a leak-rate estimate) and a live FRED/ALFRED vintage-discipline pilot in `research/fred-vintage/`.*
 3. **Power standards.** What sample size should a claim require? Publish a calculator.
 4. **Frontier markets.** Does AI close information gaps in thin-coverage markets, or import the biases of its training data?
 5. **Prediction markets.** Does an LLM add information beyond the market price on structurally under-covered events?

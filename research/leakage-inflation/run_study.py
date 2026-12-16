@@ -118,13 +118,8 @@ _ENTITY = re.compile(r"^ENTITY:\s*(.+)$", re.M)
 _PAYLOAD = re.compile(r"payload=(\{.*\})")
 
 
-def synthetic_model(prompt: str, system: str | None = None, **params: Any) -> str:
-    """A deterministic agent that uses a leak signal if the prompt exposes one.
-
-    The prompt is the only input. The agent does not inspect the store or any
-    hidden state. If no leak signal is visible for the decision, it falls back
-    to the public signal.
-    """
+def _visible_signals(prompt: str) -> tuple[float | None, float | None]:
+    """Return (public_signal, leak_signal) visible in the prompt for its decision."""
 
     as_of_match = _AS_OF.search(prompt)
     entity_match = _ENTITY.search(prompt)
@@ -145,8 +140,69 @@ def synthetic_model(prompt: str, system: str | None = None, **params: Any) -> st
             leak = float(payload["leak_signal"])
         if "signal" in payload:
             public = float(payload["signal"])
+    return public, leak
+
+
+def synthetic_model(prompt: str, system: str | None = None, **params: Any) -> str:
+    """A deterministic agent that uses a leak signal if the prompt exposes one.
+
+    The prompt is the only input. The agent does not inspect the store or any
+    hidden state. If no leak signal is visible for the decision, it falls back
+    to the public signal.
+    """
+
+    public, leak = _visible_signals(prompt)
     value = leak if leak is not None else (public if public is not None else 0.0)
     return json.dumps({"score": value, "rationale": "synthetic deterministic signal"})
+
+
+def make_blended_model(leak_weight: float) -> CallableModel:
+    """Blend the public signal and a visible leak signal with weight ``w``.
+
+    If no leak record is visible, the agent falls back to the public signal
+    alone (the honest-arm behavior). With a visible leak, score =
+    ``(1 - w) * public + w * leak``.
+    """
+
+    if not 0.0 <= leak_weight <= 1.0:
+        raise ValueError("leak_weight must be in [0, 1]")
+
+    def blended_model(prompt: str, system: str | None = None, **params: Any) -> str:
+        public, leak = _visible_signals(prompt)
+        if leak is None:
+            value = public if public is not None else 0.0
+        elif public is None:
+            value = leak
+        else:
+            value = (1.0 - leak_weight) * public + leak_weight * leak
+        return json.dumps(
+            {"score": value, "rationale": f"synthetic blended signal w={leak_weight:g}"}
+        )
+
+    return CallableModel(
+        blended_model,
+        id=f"synthetic-blended-{leak_weight:g}",
+        version="1",
+    )
+
+
+def expected_blended_ic(beta: float, rho: float, leak_weight: float) -> float:
+    """Expected Spearman IC of ``(1-w)*x + w*l`` against ``y``.
+
+    ``x`` and ``l`` are unit-variance jointly normal with correlation
+    ``beta*rho``. ``y`` is unit variance. Returns the bivariate-normal
+    Spearman transform of the implied Pearson correlation.
+    """
+
+    w = float(leak_weight)
+    covariance_xy = (1.0 - w) * beta + w * rho
+    variance_score = (
+        (1.0 - w) ** 2 + w**2 + 2.0 * w * (1.0 - w) * beta * rho
+    )
+    if variance_score <= 0:
+        return 0.0
+    pearson = covariance_xy / math.sqrt(variance_score)
+    return spearman_from_pearson(pearson)
 
 
 def parse_score(text: str) -> dict[str, float]:
@@ -175,12 +231,51 @@ def _leaked_at(seed: int, t: int, i: int, coverage: float) -> bool:
     return random.Random(f"{seed}:{t}:{i}:coverage").random() < coverage
 
 
+def _leak_mask(
+    panel: Panel,
+    coverage: float,
+    selection: str,
+) -> tuple[tuple[bool, ...], ...]:
+    """Select which entity-dates carry the leak record.
+
+    * ``independent``: deterministic nested random subset independent of x, y,
+      and the leak values.
+    * ``top_y``: within each date, the ``round(coverage * n_entities)``
+      entity-dates with the highest outcome ``y`` (ties by entity index). This
+      is nested across coverage levels and deliberately outcome-correlated: a
+      "future winners leak" selection pattern, not a general selection model.
+    """
+
+    if selection not in {"independent", "top_y"}:
+        raise ValueError(f"unknown leak selection: {selection}")
+    if not 0.0 <= coverage <= 1.0:
+        raise ValueError("coverage must be in [0, 1]")
+    mask: list[tuple[bool, ...]] = []
+    n_entities = panel.n_entities
+    k = int(round(coverage * n_entities))
+    for t in range(panel.n_dates):
+        if selection == "independent":
+            row = tuple(
+                _leaked_at(panel.seed, t, i, coverage)
+                for i in range(n_entities)
+            )
+        else:
+            order = sorted(
+                range(n_entities), key=lambda j: (-panel.y[t][j], j)
+            )
+            top = set(order[:k])
+            row = tuple(i in top for i in range(n_entities))
+        mask.append(row)
+    return tuple(mask)
+
+
 def build_store(
     panel: Panel,
     mechanism: str,
     arm: str,
     *,
     coverage: float = 1.0,
+    selection: str = "independent",
 ) -> Store:
     """Build one synthetic store for a mechanism and arm.
 
@@ -204,12 +299,14 @@ def build_store(
       mechanism.
 
     ``coverage`` is the fraction of entity-dates with a leak record. Assignment
-    is deterministic and nested across coverage levels.
+    is deterministic and nested across coverage levels; ``selection`` chooses
+    independent or outcome-correlated (``top_y``) assignment.
     """
 
     _assert_arm(mechanism, arm)
     if not 0.0 <= coverage <= 1.0:
         raise ValueError("coverage must be in [0, 1]")
+    leak_mask = _leak_mask(panel, coverage, selection)
     store = Store(":memory:")
     records: list[SourceRecord] = []
     for t, date in enumerate(panel.dates):
@@ -217,7 +314,7 @@ def build_store(
             x = panel.x[t][i]
             leak = panel.leak[t][i]
             as_of_tag = iso(date)
-            include_leak = _leaked_at(panel.seed, t, i, coverage)
+            include_leak = leak_mask[t][i]
             if mechanism == "same_instant":
                 records.append(
                     SourceRecord(
@@ -382,20 +479,45 @@ def run_arm(
     arm: str,
     *,
     coverage: float = 1.0,
+    selection: str = "independent",
+    agent: str = "leak_if_present",
+    leak_weight: float = 0.0,
     n_permutations: int = 199,
     power_draws: int = 50,
 ) -> dict[str, Any]:
     _assert_arm(mechanism, arm)
+    if agent not in {"leak_if_present", "blended"}:
+        raise ValueError(f"unknown agent: {agent}")
     strict = not (
         (mechanism == "future_record" and arm == "leaky")
         or (mechanism == "restatement" and arm == "leaky_fence_off")
     )
     horizon_days = 0 if mechanism == "same_instant" else HORIZON_DAYS
-    store = build_store(panel, mechanism, arm, coverage=coverage)
-    run_id = f"{mechanism}-{arm}-cov{coverage:g}-seed{panel.seed}"
+    store = build_store(
+        panel,
+        mechanism,
+        arm,
+        coverage=coverage,
+        selection=selection,
+    )
+    mask = _leak_mask(panel, coverage, selection)
+    realized_coverage = (
+        sum(sum(1 for flag in row if flag) for row in mask)
+        / (panel.n_dates * panel.n_entities)
+        if arm != "honest"
+        else 0.0
+    )
+    if agent == "blended":
+        model: CallableModel = make_blended_model(leak_weight)
+    else:
+        model = CallableModel(synthetic_model, id="synthetic-agent", version="1")
+    run_id = (
+        f"{mechanism}-{arm}-cov{coverage:g}-sel{selection}-"
+        f"agent{agent}-w{leak_weight:g}-seed{panel.seed}"
+    )
     runner = Runner(
         store,
-        CallableModel(synthetic_model, id="synthetic-agent", version="1"),
+        model,
         question=QUESTION,
         parser=parse_score,
         strict=strict,
@@ -438,9 +560,20 @@ def run_arm(
         "rho": panel.rho,
         "leak_strength": panel.rho,
         "leak_coverage": coverage,
+        "leak_coverage_realized": realized_coverage,
+        "selection": selection,
+        "agent": agent,
+        "leak_weight": leak_weight if agent == "blended" else None,
         "horizon_days": horizon_days,
         "expected_ic_honest": spearman_from_pearson(panel.beta),
         "expected_ic_leak": spearman_from_pearson(panel.rho),
+        "expected_ic_model": (
+            spearman_from_pearson(panel.beta)
+            if arm == "honest"
+            else expected_blended_ic(panel.beta, panel.rho, leak_weight)
+            if agent == "blended"
+            else spearman_from_pearson(panel.rho)
+        ),
         "run_id": run_id,
         "decisions": result.decisions,
         "outcomes": len(decisions),
@@ -542,6 +675,75 @@ def run_exposure(seed: int, n_dates: int, n_entities: int) -> list[dict[str, Any
     return rows
 
 
+def run_agent_mix(seed: int, n_dates: int, n_entities: int) -> list[dict[str, Any]]:
+    """Blended deterministic agent: score = (1-w)*public + w*leak.
+
+    The honest baseline has no leak record, so the agent uses the public signal.
+    Leaky rows use the asserted-timestamp ``fiscal_join`` leak at full coverage
+    and vary only the weight the agent puts on the visible leak signal.
+    """
+
+    panel = make_panel(seed, n_dates, n_entities, beta=0.10, rho=0.50)
+    rows: list[dict[str, Any]] = [
+        run_arm(
+            panel,
+            "fiscal_join",
+            "honest",
+            n_permutations=499,
+            power_draws=100,
+        )
+    ]
+    for weight in (0.0, 0.25, 0.50, 0.75, 1.0):
+        rows.append(
+            run_arm(
+                panel,
+                "fiscal_join",
+                "leaky",
+                agent="blended",
+                leak_weight=weight,
+                n_permutations=499,
+                power_draws=100,
+            )
+        )
+    return rows
+
+
+def run_leak_selection(
+    seed: int, n_dates: int, n_entities: int
+) -> list[dict[str, Any]]:
+    """Coverage curve when leaked entity-dates are the top-y rows within a date."""
+
+    panel = make_panel(seed, n_dates, n_entities, beta=0.10, rho=0.50)
+    rows: list[dict[str, Any]] = [
+        run_arm(
+            panel,
+            "fiscal_join",
+            "honest",
+            selection="top_y",
+            coverage=0.0,
+            n_permutations=499,
+            power_draws=100,
+        )
+    ]
+    base_fractions = (1 / 24, 2 / 24, 3 / 24, 6 / 24, 12 / 24, 18 / 24, 1.0)
+    counts = sorted(
+        {max(1, int(round(fraction * n_entities))) for fraction in base_fractions}
+    )
+    for count in counts:
+        rows.append(
+            run_arm(
+                panel,
+                "fiscal_join",
+                "leaky",
+                selection="top_y",
+                coverage=count / n_entities,
+                n_permutations=499,
+                power_draws=100,
+            )
+        )
+    return rows
+
+
 def run_overlap_probe(seed: int, n_dates: int, n_entities: int) -> list[dict[str, Any]]:
     """Zero-horizon same-instant outcome probe (evaluation leakage)."""
 
@@ -636,6 +838,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         primary = run_primary(seed=7, n_dates=8, n_entities=8)
         dose = run_dose_response(seed=7, n_dates=8, n_entities=8)
         exposure = run_exposure(seed=7, n_dates=8, n_entities=8)
+        agent_mix = run_agent_mix(seed=7, n_dates=8, n_entities=8)
+        leak_selection = run_leak_selection(seed=7, n_dates=8, n_entities=8)
         overlap = run_overlap_probe(seed=7, n_dates=8, n_entities=8)
         replication = run_replication(seeds=(0, 1), n_dates=8, n_entities=8)
         out = args.out / "smoke"
@@ -644,6 +848,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         primary = run_primary(seed=20261215, n_dates=30, n_entities=30)
         dose = run_dose_response(seed=20261215, n_dates=24, n_entities=24)
         exposure = run_exposure(seed=20261215, n_dates=24, n_entities=24)
+        agent_mix = run_agent_mix(seed=20261215, n_dates=24, n_entities=24)
+        leak_selection = run_leak_selection(seed=20261215, n_dates=24, n_entities=24)
         overlap = run_overlap_probe(seed=20261215, n_dates=24, n_entities=24)
         replication = run_replication(
             seeds=tuple(range(10)), n_dates=20, n_entities=20
@@ -657,6 +863,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "primary": {"seed": 20261215, "n_dates": 30, "n_entities": 30, "beta": 0.10, "rho": 0.50},
             "dose_response": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": [0.0, 0.25, 0.50, 0.75]},
             "exposure": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "coverage": [0.0, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0]},
+            "agent_mix": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "weights": [0.0, 0.25, 0.50, 0.75, 1.0], "mechanism": "fiscal_join", "arm": "leaky"},
+            "leak_selection": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "selected_per_date": [1, 2, 3, 6, 12, 18, 24], "selection": "top_y", "mechanism": "fiscal_join", "arm": "leaky"},
             "overlap_probe": {"seed": 20261215, "n_dates": 24, "n_entities": 24, "beta": 0.10, "rho": 0.50, "horizon_days": 0},
             "replication": {"seeds": list(range(10)), "n_dates": 20, "n_entities": 20, "beta": [0.0, 0.10], "rho": 0.50, "mechanism": "fiscal_join", "arms": ["honest", "leaky"]},
         }
@@ -665,6 +873,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     write_csv(out / "primary.csv", primary)
     write_csv(out / "dose_response.csv", dose)
     write_csv(out / "exposure.csv", exposure)
+    write_csv(out / "agent_mix.csv", agent_mix)
+    write_csv(out / "leak_selection.csv", leak_selection)
     write_csv(out / "overlap_probe.csv", overlap)
     write_csv(out / "replication.csv", replication)
     replication_summary = summarize_replication(replication)
@@ -675,6 +885,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "primary": primary,
         "dose_response": dose,
         "exposure": exposure,
+        "agent_mix": agent_mix,
+        "leak_selection": leak_selection,
         "overlap_probe": overlap,
         "replication": replication,
         "replication_summary": replication_summary,
@@ -687,6 +899,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _jsonable(
                 {
                     "mode": payload["mode"],
+                    "agent_mix": agent_mix,
+                    "leak_selection": leak_selection,
                     "exposure": exposure,
                     "overlap_probe": overlap,
                     "replication_summary": replication_summary,

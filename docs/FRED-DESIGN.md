@@ -102,7 +102,11 @@ timestamp. For intraday work, pass an explicit timestamp and apply a known
 release-time rule, or use the latest query with a lag.
 
 `[U]` Whether ALFRED's vintage date is the source release date or its own load
-date is not documented as a timestamp; both are possible.
+date is not documented as a timestamp; both are possible. The 2026-12-16 live
+vintage pilot ([`research/fred-vintage/`](../research/fred-vintage/README.md))
+found date-level agreement between vintage dates and release-calendar dates
+for `GDPC1`, `UNRATE`, and `CPIAUCSL` in 2019–2023, but that does not resolve
+the source-release-vs-load-date question.
 
 ## 4. `logical_id` and `version`
 

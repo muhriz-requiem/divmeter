@@ -1,0 +1,4 @@
+series_id,series_description,n_decision_dates,n_latest_join_shows_unreleased_period,share_latest_join_shows_unreleased_period,n_latest_join_value_changed_for_pit_latest,share_latest_join_value_changed_for_pit_latest,median_abs_pct_diff_for_pit_latest,p90_abs_pct_diff_for_pit_latest,max_abs_pct_diff_for_pit_latest,total_latest_join_audit_errors,max_extra_visible_records_latest_join
+GDPC1,"Real Gross Domestic Product (quarterly, SAAR, chained dollars)",59,59,1.0,59,1.0,10.501909401294707,11.162176615127546,11.658607226760399,0,1
+UNRATE,"Unemployment Rate (monthly, percent, seasonally adjusted)",60,60,1.0,25,0.4166666666666667,0.0,2.710210210210213,2.941176470588238,0,1
+CPIAUCSL,"CPI for All Urban Consumers: All Items (monthly, SA, index 1982-84=100)",65,65,1.0,65,1.0,0.06667078616239185,0.16787074074856573,0.256670212690022,0,2

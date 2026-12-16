@@ -17,6 +17,10 @@ the prevalence of leakage in published papers or live markets.
    rank IC move as leak coverage increases from 0% to 100%?
 5. What does Chronofence flag when a zero-horizon "forecast" uses a
    same-instant outcome proxy?
+6. If the deterministic agent blends the public signal and the visible leak
+   signal with weight `w`, how does mean rank IC move with `w`?
+7. If the leaked entity-dates are selected by outcome (the top-`y` rows within
+   each date) rather than independently, how does the coverage curve differ?
 
 ## Data-generating process
 
@@ -61,6 +65,21 @@ For the partial-exposure curve, a deterministic nested key
 and the leak values. Coverage runs from 0 to 1 in the `fiscal_join` asserted
 arm.
 
+For the **agent-mix** curve, the `fiscal_join` leaky arm is unchanged at full
+coverage; only the deterministic agent changes. When a leak signal is visible,
+it returns `(1 - w) * public + w * leak` for `w in {0.00, 0.25, 0.50, 0.75,
+1.00}`; with no leak signal it falls back to the public signal (the honest
+arm). The implied Pearson correlation with `y` is
+`((1-w)*beta + w*rho) / sqrt((1-w)^2 + w^2 + 2*w*(1-w)*beta*rho)` and the
+expected Spearman IC is the same bivariate-normal transform.
+
+For the **outcome-selected coverage** curve, the leaked entity-dates are the
+top-`k` rows by outcome `y` within each date (ties by entity index), for
+`k in {1, 2, 3, 6, 12, 18, 24}` out of 24 entities; the sets are nested. This
+is a "future winners leak" selection pattern, not a general selection model,
+and its observed IC is descriptive rather than pinned to a closed-form
+expectation.
+
 ## Runs
 
 - **Primary contrast:** `seed=20261215`, 30 dates x 30 entities (900 decisions),
@@ -76,6 +95,13 @@ arm.
 - **Same-instant probe:** `seed=20261215`, 24 dates x 24 entities,
   `beta=0.10`, `rho=0.50`, `horizon_days=0`, honest vs `same_instant` leaky.
   Two runs.
+- **Agent mix:** `seed=20261215`, 24 dates x 24 entities, `beta=0.10`,
+  `rho=0.50`, honest baseline plus `fiscal_join` leaky runs with agent weight
+  `w in {0.00, 0.25, 0.50, 0.75, 1.00}`. Six runs.
+- **Outcome-selected coverage:** `seed=20261215`, 24 dates x 24 entities,
+  `beta=0.10`, `rho=0.50`, `fiscal_join` leaky with top-`y` selection for
+  `k in {1, 2, 3, 6, 12, 18, 24}` per date, plus an honest baseline with no
+  leak. Eight runs.
 - **Replication check:** seeds 0–9, 20 dates x 20 entities (400 decisions),
   `rho=0.50`, `fiscal_join` asserted leak vs honest, `beta in {0.00, 0.10}`.
   Forty runs. `n_permutations=199`, `power_draws=50`; all other runs use
@@ -99,20 +125,27 @@ The pilot would contradict the fence's documented threat model if any asserted
 metadata arm produced a leakage error, failed verification, or failed to follow
 the leak feature; or if the honest arm produced a spurious leakage error. It
 would contradict the scoring model if the leaky IC did not increase with `rho`
-or with leak coverage. For the zero-horizon probe, the descriptive expectation
-was that no `horizon_end` is stored, so `horizon_overlaps` is empty and the
-overlap caveat cannot fire; finding an overlap flag there would contradict that
-reading of the code.
+or with leak coverage. For the agent-mix curve, observed IC should track the
+blended bivariate-normal expectation and should equal the honest baseline at
+`w=0`; a systematic gap would contradict the scoring model. For outcome-selected
+coverage, there is no closed-form expectation; the probe is descriptive and
+records whether asserted timestamps still pass `verify` with zero leakage
+errors. For the zero-horizon probe, the descriptive expectation was that no
+`horizon_end` is stored, so `horizon_overlaps` is empty and the overlap caveat
+cannot fire; finding an overlap flag there would contradict that reading of the
+code.
 
 ## Limits
 
 - Synthetic Gaussian panel; not market, filing, or news data.
-- Deterministic agent that directly consumes the leak feature; no LLM behavior,
-  prompt sensitivity, or model contamination is studied.
+- Deterministic agent; the mixing probe lets it weight the leak partially, but
+  it still reads rendered payloads directly. No LLM behavior, prompt
+  sensitivity, or model contamination is studied (no model key/budget was
+  available for an LLM-backed run).
 - One mis-stamped record per entity-date. Real pipelines can have correlated
-  errors across entities and dates. Coverage assignment is independent and
-  nested across levels, so it does not model adversarial or outcome-correlated
-  selection of which names leak.
+  errors across entities and dates. The main exposure curve uses independent
+  nested coverage; the top-`y` curve adds one outcome-correlated selection
+  pattern but is not a general selection model.
 - The `same_instant` probe is a zero-horizon nowcast test, not a forward-return
   test. With `horizon_days=0`, Chronofence stores no `horizon_end`; the probe
   documents what is and is not flagged, not a leak rate for real nowcasts.
@@ -133,4 +166,6 @@ python research/leakage-inflation/run_study.py --mode pilot
 ```
 
 The pilot writes `results/primary.csv`, `results/dose_response.csv`,
-`results/replication.csv`, and `results/study.json`.
+`results/exposure.csv`, `results/agent_mix.csv`, `results/leak_selection.csv`,
+`results/overlap_probe.csv`, `results/replication.csv`, and
+`results/study.json`.
