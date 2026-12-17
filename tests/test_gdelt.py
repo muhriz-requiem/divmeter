@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from chronofence.connectors.base import HttpClient
-from chronofence.connectors.gdelt import GdeltConnector
+from divmeter.connectors.base import HttpClient
+from divmeter.connectors.gdelt import GdeltConnector
 
 UTC = timezone.utc
 
@@ -93,9 +93,9 @@ def test_max_records_is_capped() -> None:
 
 def test_http_client_can_drop_contact_requirement_for_non_sec_hosts() -> None:
     HttpClient(
-        "Chronofence/0.1",
+        "Divmeter/0.2",
         allowed_hosts=frozenset({"api.gdeltproject.org"}),
         require_contact=False,
     )
     with pytest.raises(ValueError):
-        HttpClient("Chronofence/0.1")
+        HttpClient("Divmeter/0.2")

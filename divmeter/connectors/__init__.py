@@ -1,6 +1,6 @@
 """Data connectors.
 
-A connector's only job is to produce :class:`~chronofence.schema.SourceRecord`
+A connector's only job is to produce :class:`~divmeter.schema.SourceRecord`
 objects with honest ``published_at`` values. Everything downstream is the
 store's problem.
 """

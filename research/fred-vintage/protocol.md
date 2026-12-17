@@ -1,14 +1,16 @@
 # FRED / ALFRED vintage-discipline pilot — protocol
 
-**Status:** pilot protocol, 2026-12-16. Live public-data audit using Chronofence
-0.1.2's shipped `FredConnector`. Not preregistered, not peer reviewed, and not
-a leak-rate estimate. No API key is stored in this repository.
+**Status:** pilot protocol, 2026-12-16. Live public-data audit whose results
+were generated with the working-name predecessor Chronofence 0.1.2; the code
+now ships as Divmeter 0.2.0 with no behavior change. It uses the shipped
+`FredConnector`. Not preregistered, not peer reviewed, and not a leak-rate
+estimate. No API key is stored in this repository.
 
 ## Questions
 
 1. Do ALFRED vintage dates match the FRED release-calendar dates for the same
    series and window at date level?
-2. Does a strict Chronofence snapshot exclude a newly released observation on
+2. Does a strict Divmeter snapshot exclude a newly released observation on
    the day before its release date and include it on the release date, with
    zero leakage errors?
 3. How large are revisions between the first vintage observed in the window and
@@ -19,7 +21,7 @@ a leak-rate estimate. No API key is stored in this repository.
 
 ## Data
 
-Live FRED/ALFRED API through `chronofence.connectors.fred.FredConnector` with a
+Live FRED/ALFRED API through `divmeter.connectors.fred.FredConnector` with a
 free `FRED_API_KEY` supplied through the process environment. The key is not
 written to disk or printed; connector errors redact it.
 
@@ -118,7 +120,7 @@ Flat row tables are in `results/revisions.csv` and
 - **Revisions:** if no observations were revised, the revision-materiality
   premise would not hold for these series in this window.
 - **Latest join:** if the mis-stamped latest-join snapshot produced
-  `future_publication` errors, Chronofence's strict snapshot would be catching
+  `future_publication` errors, Divmeter's strict snapshot would be catching
   the asserted period date rather than excluding it. Finding zero errors while
   the latest join shows unreleased periods or revised values is the expected
   gap: `verify`/audit check metadata consistency, not timestamp truth.

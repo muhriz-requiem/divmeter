@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from chronofence.connectors.fred import FredConnector
-from chronofence.store import Store
-from chronofence.timeutil import parse_datetime
+from divmeter.connectors.fred import FredConnector
+from divmeter.store import Store
+from divmeter.timeutil import parse_datetime
 
 UTC = timezone.utc
 

@@ -1,4 +1,4 @@
-# Using Chronofence on a published paper
+# Using Divmeter on a published paper
 
 **Purpose:** the audit protocol is [`audits/literature-audit-plan.md`](../audits/literature-audit-plan.md); this note maps its stages to the tool. It is a workflow, not a result. The five worked examples are in [`audits/literature/`](../audits/literature/).
 
@@ -35,19 +35,19 @@ Map the protocol's boundary questions to the tool:
 ## 3. Stage 3 — rebuild, only when the inputs exist
 
 ```powershell
-python -m chronofence init --db paper.sqlite3
+python -m divmeter init --db paper.sqlite3
 
 # Filings: acceptance time -> published_at, period -> event_time
-python -m chronofence edgar --db paper.sqlite3 --ticker AAPL --ticker MSFT `
+python -m divmeter edgar --db paper.sqlite3 --ticker AAPL --ticker MSFT `
   --forms 10-K,10-Q --since 2022-01-01 --until 2024-01-01 --include-text `
   --user-agent "Your Name your@email"
 
 # Macro: one vintage per decision date; the lag is documented, not hidden
-python -m chronofence fred --db paper.sqlite3 --series GDP,CPIAUCSL `
+python -m divmeter fred --db paper.sqlite3 --series GDP,CPIAUCSL `
   --as-of 2023-01-31 --api-key $env:FRED_API_KEY
 
 # The paper's own records (signals, forecasts, membership) as CSV
-python -m chronofence ingest --db paper.sqlite3 --csv paper_records.csv
+python -m divmeter ingest --db paper.sqlite3 --csv paper_records.csv
 ```
 
 The CSV needs `logical_id`, `source`, `kind`, `event_time`, `published_at`, and `text`; `ticker` becomes `payload.entity`. Every row's `published_at` is an **assertion** by whoever built the CSV, not a proof.
@@ -57,11 +57,11 @@ The CSV needs `logical_id`, `source`, `kind`, `event_time`, `published_at`, and 
 ## 4. Stage 4–5 — score, audit, verify
 
 ```powershell
-python -m chronofence runs --db paper.sqlite3
-python -m chronofence audit --db paper.sqlite3 --run-id <id>
-python -m chronofence score --db paper.sqlite3 --run-id <id> --design-sd 0.35 --cutoff 2023-01-01
-python -m chronofence verify --db paper.sqlite3 --run-id <id>
-python -m chronofence manifest --db paper.sqlite3 --run-id <id>
+python -m divmeter runs --db paper.sqlite3
+python -m divmeter audit --db paper.sqlite3 --run-id <id>
+python -m divmeter score --db paper.sqlite3 --run-id <id> --design-sd 0.35 --cutoff 2023-01-01
+python -m divmeter verify --db paper.sqlite3 --run-id <id>
+python -m divmeter manifest --db paper.sqlite3 --run-id <id>
 ```
 
 Report the mean rank IC **with** `n_dates`, the permutation p, and the MDES. A mean IC alone is not a result. `verify` means the same inputs produce the same prompts and scores; it does not mean the inputs are true, and the manifest is unsigned.
@@ -97,9 +97,9 @@ The right-of-reply request in [`audits/literature/REPLY-REQUEST-TEMPLATE.md`](..
 
 - [ ] Every score cites a file and a section; a score without a locator is void.
 - [ ] A Stage 4 reproduction is labeled as such, not called a rebuild or net-of-cost.
-- [ ] The word "leak" appears only after a Stage 3 artifact and a Chronofence finding code.
+- [ ] The word "leak" appears only after a Stage 3 artifact and a Divmeter finding code.
 - [ ] The permitted sentence is used verbatim; the forbidden sentences are absent.
 - [ ] The paper's version, retrieval date, and hash are recorded (`SOURCES.md`).
 - [ ] The author has had 14 days to reply; the reply is recorded whether favourable or not.
-- [ ] The conflict is disclosed: Chronofence is the instrument and would benefit from a leak finding.
+- [ ] The conflict is disclosed: Divmeter is the instrument and would benefit from a leak finding.
 - [ ] `not-stated` is reported as a category, not as a defect.

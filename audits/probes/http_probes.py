@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _server import ScriptedServer, chat_ok, send_json, send_raw  # noqa: E402
 
-from chronofence.models import OpenAICompatibleModel  # noqa: E402
+from divmeter.models import OpenAICompatibleModel  # noqa: E402
 
 
 def section(name: str) -> None:
@@ -164,10 +164,10 @@ def probe_non_object() -> None:
 
 def probe_error_body() -> None:
     section("A7 provider error bodies are echoed into exception text and the run manifest")
-    from chronofence.models import CallableModel  # noqa: F401  (kept for symmetry)
-    from chronofence.runner import Runner
-    from chronofence.schema import SourceRecord
-    from chronofence.store import Store
+    from divmeter.models import CallableModel  # noqa: F401  (kept for symmetry)
+    from divmeter.runner import Runner
+    from divmeter.schema import SourceRecord
+    from divmeter.store import Store
     from datetime import datetime, timezone
 
     leaky_error = (
@@ -200,9 +200,9 @@ def probe_error_body() -> None:
 def probe_params_override() -> None:
     section("A8 Runner params can override the messages actually sent")
     from datetime import datetime, timezone
-    from chronofence.runner import Runner
-    from chronofence.schema import SourceRecord
-    from chronofence.store import Store
+    from divmeter.runner import Runner
+    from divmeter.schema import SourceRecord
+    from divmeter.store import Store
 
     sent = {}
 

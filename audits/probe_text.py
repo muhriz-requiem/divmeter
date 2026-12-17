@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from chronofence.leakage import audit_context, scan_text_for_future_dates
-from chronofence.schema import SourceRecord
+from divmeter.leakage import audit_context, scan_text_for_future_dates
+from divmeter.schema import SourceRecord
 
 UTC = timezone.utc
 FAILS: list[str] = []

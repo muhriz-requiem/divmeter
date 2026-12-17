@@ -8,7 +8,7 @@ import numpy as np
 from scipy import stats
 
 from _probe_util import check, close, mask_scipy, note, summary_line
-from chronofence.evaluate import ICPoint, summarize_ic, t_critical
+from divmeter.evaluate import ICPoint, summarize_ic, t_critical
 
 rng = np.random.default_rng(99)
 

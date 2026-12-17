@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from chronofence.models import CallableModel
-from chronofence.runner import Runner
-from chronofence.schema import SourceRecord
-from chronofence.store import Store
+from divmeter.models import CallableModel
+from divmeter.runner import Runner
+from divmeter.schema import SourceRecord
+from divmeter.store import Store
 
 UTC = timezone.utc
 D1 = datetime(2025, 2, 1, tzinfo=UTC)

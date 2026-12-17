@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from chronofence.leakage import (
+from divmeter.leakage import (
     ERROR,
     audit_context,
     cutoff_contrast,
@@ -10,7 +10,7 @@ from chronofence.leakage import (
     prompt_perturbation,
     scan_text_for_future_dates,
 )
-from chronofence.schema import SourceRecord
+from divmeter.schema import SourceRecord
 
 UTC = timezone.utc
 

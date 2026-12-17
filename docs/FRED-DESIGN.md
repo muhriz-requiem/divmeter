@@ -1,6 +1,6 @@
 # FRED / ALFRED connector design
 
-Status: matches the shipped `chronofence/connectors/fred.py` and
+Status: matches the shipped `divmeter/connectors/fred.py` and
 `tests/test_fred.py` (15 FRED tests; the suite currently collects 172). The
 live check on 2026-12-14 used a real key. `[U]` marks a claim still not
 live-verified; it is supported by the official docs or a fixture only.
@@ -267,17 +267,17 @@ Pagination, `count`, and real HTTP error bodies are not covered.
 ## 8. CLI
 
 ```text
-chronofence fred --db research.sqlite3 --series GDP,CPIAUCSL \
+divmeter fred --db research.sqlite3 --series GDP,CPIAUCSL \
   --as-of 2025-01-31 --observation-start 2024-01-01 \
   --observation-end 2025-12-31 --limit 100000 \
   --units lin --frequency m --aggregation-method avg \
   --lag-days 1 --lag-hours 5 \
-  --api-key ... --user-agent "Chronofence/0.1"
+  --api-key ... --user-agent "Divmeter/0.2"
 ```
 
 | Flag | Default | Behavior |
 |---|---|---|
-| `--db` | `chronofence.sqlite3` | Store path. |
+| `--db` | `divmeter.sqlite3` | Store path. |
 | `--series` | required, repeatable | Comma-split, whitespace stripped. |
 | `--as-of` | `[]`, repeatable | Empty → one pass with `as_of=None` (latest/today); else one pass per date. |
 | `--observation-start/end` | `None` | Passed through. |
@@ -288,7 +288,7 @@ chronofence fred --db research.sqlite3 --series GDP,CPIAUCSL \
 | `--lag-days` | `1` | `vintage_lag_days`; applied only to the latest query. |
 | `--lag-hours` | `5` | `vintage_lag_hours`; applied only to the latest query. |
 | `--api-key` | `None` | Falls back to `FRED_API_KEY`; no live call without one. |
-| `--user-agent` | `Chronofence/0.1` | HTTP user agent. |
+| `--user-agent` | `Divmeter/0.2` | HTTP user agent. |
 
 Builds `HttpClient` with host allowlist `{"api.stlouisfed.org"}`,
 `require_contact=False`, `min_interval=0.6` (~100 requests/minute, under the
@@ -354,7 +354,7 @@ backtest result.
 - ALFRED help: <https://alfred.stlouisfed.org/help>
 - ALFRED download formats: <https://alfred.stlouisfed.org/help/downloaddata>
 
-Repo: `chronofence/connectors/fred.py`, `tests/test_fred.py`,
+Repo: `divmeter/connectors/fred.py`, `tests/test_fred.py`,
 `docs/CONNECTORS.md`, `docs/ARCHITECTURE.md`.
 
 ## Five decisions for the implementer

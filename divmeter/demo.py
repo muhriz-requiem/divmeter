@@ -12,7 +12,7 @@ The story is deliberately simple:
 * With the fence off, the cheater scores an IC near 1.0, and the auditor flags
   every future record. The high score is not a discovery; it is a leak.
 
-Run ``python -m chronofence demo``.
+Run ``python -m divmeter demo``.
 """
 
 from __future__ import annotations
@@ -171,7 +171,7 @@ def build_demo_store(
             if provenance != "demo":
                 raise ValueError(
                     f"refusing to replace {path!r}: it looks like {provenance}, not a "
-                    "Chronofence demo store. Use a new path."
+                    "Divmeter demo store. Use a new path."
                 )
         for suffix in ("", "-wal", "-shm"):
             candidate = Path(str(target) + suffix)
@@ -267,7 +267,7 @@ def run_demo(
 ) -> dict[str, Any]:
     store, dates, entities, outcomes = build_demo_store(path, force=force)
     if verbose:
-        print("Chronofence demo")
+        print("Divmeter demo")
         print("================")
         print(f"Store: {path}")
         print(

@@ -1,10 +1,10 @@
 # Product thesis
 
-**Working name:** Chronofence
+**Name:** Divmeter (formerly Chronofence in 0.1.x)
 **One line:** The point-in-time layer for AI research.
 **Category:** Research infrastructure / data integrity for AI forecasting.
 
-**Naming note.** "Chronofence" is a working name. A trademark search and a package/domain check are required before launch; the name is not cleared here.
+**Naming note.** A preliminary screen on 2026-12-16 found no exact package, repository, company, or trademark match for Divmeter and no DNS on common domains, and the name was adopted for 0.2.0. This is not legal clearance; a formal trademark search and domain reservation are still required before commercial launch, and PyPI publication remains deferred.
 
 ## The problem
 
@@ -56,7 +56,7 @@ Shipped connectors are SEC EDGAR, GDELT, and FRED/ALFRED; planned are Polymarket
 1. **Core (open source, MIT).** Store, audit, runner, scorer, CLI, manifest.
 2. **Connectors (open source + hosted).** Shipped: SEC EDGAR, FRED/ALFRED, GDELT. Planned/frozen: Polymarket/Kalshi, exchange prices, central bank releases. Each connector carries publication-time semantics.
 3. **Cloud (frozen).** Managed connectors, scheduled runs, audit dashboard, team workspaces, cost tracking, shareable reports.
-4. **Certification (frozen until signed/timestamped manifests and external review exist).** "Chronofence Verified" manifests for papers, benchmarks, and datasets.
+4. **Certification (frozen until signed/timestamped manifests and external review exist).** "Divmeter Verified" manifests for papers, benchmarks, and datasets.
 5. **Enterprise (frozen).** On-prem deployment, custom connectors, SSO, compliance.
 
 ## Competition
@@ -71,7 +71,7 @@ Shipped connectors are SEC EDGAR, GDELT, and FRED/ALFRED; planned are Polymarket
 | Table formats / temporal DBs | Delta Lake, Iceberg, lakeFS, XTDB, Datomic | Time travel and bitemporal storage for tables; no prompt/context audit or finance estimator |
 | Ad hoc research code | CSVs, notebooks, joins | No invariant, no manifest, no audit |
 
-The gap is the intersection: **point-in-time data + LLM prompt audit + finance-grade scoring**. Whether an open standard will occupy that exact layer is a judgment, not a measured moat; the closest prior art is listed above, and point-in-time vendors supply the timestamps Chronofence consumes rather than replaces.
+The gap is the intersection: **point-in-time data + LLM prompt audit + finance-grade scoring**. Whether an open standard will occupy that exact layer is a judgment, not a measured moat; the closest prior art is listed above, and point-in-time vendors supply the timestamps Divmeter consumes rather than replaces.
 
 ## Business model
 
@@ -120,7 +120,7 @@ The model is not the moat. The boundary is.
 
 - Time from `pip install` to first audited run: **under 10 minutes**.
 - Runs with a passing manifest per month.
-- Papers/benchmarks that publish a Chronofence manifest.
+- Papers/benchmarks that publish a Divmeter manifest.
 - Connector coverage: the five sources 80% of projects need.
 - Paid conversion among teams that run more than 100 decisions.
 
@@ -134,4 +134,4 @@ The model is not the moat. The boundary is.
 
 ## The long version
 
-Every empirical claim about an AI model has an implicit sentence: *"and it could not have known."* Chronofence makes that sentence executable.
+Every empirical claim about an AI model has an implicit sentence: *"and it could not have known."* Divmeter makes that sentence executable.

@@ -10,10 +10,10 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
-from chronofence.leakage import audit_context
-from chronofence.schema import SourceRecord, Snapshot
-from chronofence.store import Store
-from chronofence.timeutil import iso, parse_datetime
+from divmeter.leakage import audit_context
+from divmeter.schema import SourceRecord, Snapshot
+from divmeter.store import Store
+from divmeter.timeutil import iso, parse_datetime
 
 UTC = timezone.utc
 FAILS: list[str] = []
@@ -219,7 +219,7 @@ check("same body with a caller-supplied record_id is accepted as a new row",
       f"stored rows={s.count_sources()} ids={[x.record_id for x in s.list_sources()]}")
 
 # set-in-payload: hash stability across processes
-code = ("import sys;from chronofence.schema import SourceRecord;"
+code = ("import sys;from divmeter.schema import SourceRecord;"
         "from datetime import datetime,timezone;"
         "r=SourceRecord(logical_id='P',source='t',kind='k',"
         "event_time=datetime(2025,1,1,tzinfo=timezone.utc),"

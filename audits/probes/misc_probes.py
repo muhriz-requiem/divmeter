@@ -13,14 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from chronofence.audit import verify_run  # noqa: E402
-from chronofence.evaluate import evaluate_run  # noqa: E402
-from chronofence.leakage import audit_context, format_leakage_report, leakage_report  # noqa: E402
-from chronofence.models import CallableModel, parse_score  # noqa: E402
-from chronofence.runner import Runner  # noqa: E402
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
-from chronofence.timeutil import parse_datetime  # noqa: E402
+from divmeter.audit import verify_run  # noqa: E402
+from divmeter.evaluate import evaluate_run  # noqa: E402
+from divmeter.leakage import audit_context, format_leakage_report, leakage_report  # noqa: E402
+from divmeter.models import CallableModel, parse_score  # noqa: E402
+from divmeter.runner import Runner  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
+from divmeter.timeutil import parse_datetime  # noqa: E402
 
 UTC = timezone.utc
 D = datetime(2025, 1, 31, tzinfo=UTC)
@@ -123,7 +123,7 @@ def parse_score_types() -> None:
 
 def sdist_contents() -> None:
     section("F7 sdist file list omits docs/, examples/, CHANGELOG and CITATION")
-    sources = (ROOT / "chronofence.egg-info" / "SOURCES.txt").read_text(encoding="utf-8")
+    sources = (ROOT / "divmeter.egg-info" / "SOURCES.txt").read_text(encoding="utf-8")
     for name in ("docs/", "examples/", "CHANGELOG", "CITATION", "tests/"):
         print(f"{name:12} in sdist:", name in sources)
 

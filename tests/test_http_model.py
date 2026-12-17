@@ -7,7 +7,7 @@ import urllib.request
 
 import pytest
 
-from chronofence.models import OpenAICompatibleModel, _SameHostRedirectHandler
+from divmeter.models import OpenAICompatibleModel, _SameHostRedirectHandler
 
 
 class FakeResponse:
@@ -82,7 +82,7 @@ def test_openai_compatible_model_retries_500(monkeypatch) -> None:
             }
         )
 
-    monkeypatch.setattr("chronofence.models.time.sleep", lambda _: None)
+    monkeypatch.setattr("divmeter.models.time.sleep", lambda _: None)
     model = OpenAICompatibleModel(
         "m", api_key="x", base_url="https://example.com/v1", retries=1
     )

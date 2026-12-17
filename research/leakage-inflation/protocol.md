@@ -1,8 +1,10 @@
 # Leakage-inflation calibration — pilot protocol
 
-**Status:** pilot protocol and results, 2026-12-15. Synthetic experiment using
-Chronofence 0.1.2. Not preregistered; not a manuscript and not a claim about
-the prevalence of leakage in published papers or live markets.
+**Status:** pilot protocol and results, 2026-12-15. Synthetic experiment whose
+results were generated with the working-name predecessor Chronofence 0.1.2;
+the code now ships as Divmeter 0.2.0 with no behavior change. Not
+preregistered; not a manuscript and not a claim about the prevalence of
+leakage in published papers or live markets.
 
 ## Questions
 
@@ -15,7 +17,7 @@ the prevalence of leakage in published papers or live markets.
    weak-signal verdict?
 4. If only a fraction of entity-dates carry the leak record, how does the mean
    rank IC move as leak coverage increases from 0% to 100%?
-5. What does Chronofence flag when a zero-horizon "forecast" uses a
+5. What does Divmeter flag when a zero-horizon "forecast" uses a
    same-instant outcome proxy?
 6. If the deterministic agent blends the public signal and the visible leak
    signal with weight `w`, how does mean rank IC move with `w`?
@@ -112,7 +114,7 @@ expectation.
 For every run, `evaluate_run` reports mean rank IC, between-date t and 95% CI,
 date-level permutation p, entity-block permutation p and randomization interval,
 MDES at 80% power, the leakage manifest, verification status, and the verdict.
-Verdict categories are read from Chronofence's own verdict string: `invalid`,
+Verdict categories are read from Divmeter's own verdict string: `invalid`,
 `detected`, `borderline`, `null`, `degenerate`, or `insufficient`.
 
 The primary comparison is leaky minus honest mean IC for the same panel. The
@@ -147,7 +149,7 @@ code.
   nested coverage; the top-`y` curve adds one outcome-correlated selection
   pattern but is not a general selection model.
 - The `same_instant` probe is a zero-horizon nowcast test, not a forward-return
-  test. With `horizon_days=0`, Chronofence stores no `horizon_end`; the probe
+  test. With `horizon_days=0`, Divmeter stores no `horizon_end`; the probe
   documents what is and is not flagged, not a leak rate for real nowcasts.
 - No survivorship injection; it needs membership history and a separate design.
 - Dates are treated as independent by the scorer; overlapping-horizon and

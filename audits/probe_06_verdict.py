@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from _probe_util import check, close, note, rows_for, summary_line
-from chronofence.evaluate import (
+from divmeter.evaluate import (
     evaluate_run,
     format_report,
     mdes,
@@ -168,7 +168,7 @@ print("Scenario 9: persistent entity effects (6 dates, 40 names, zero population
 rng = np.random.default_rng(77)
 reps = 100
 within_rej, block_rej, coverage, rand_cov = 0, 0, 0, 0
-from chronofence.evaluate import spearman
+from divmeter.evaluate import spearman
 
 for _ in range(reps):
     u = rng.normal(size=40)

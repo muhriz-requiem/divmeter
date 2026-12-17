@@ -46,7 +46,7 @@ def render() -> str:
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="Chronofence five-paper score heatmap">',
+        f'aria-label="Divmeter five-paper score heatmap">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
         '<text x="24" y="34" font-family="Segoe UI, Arial, sans-serif" '
         'font-size="20" font-weight="600" fill="#111">Five-paper literature audit — D1–D7</text>',

@@ -18,10 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from chronofence.models import CallableModel  # noqa: E402
-from chronofence.runner import Runner  # noqa: E402
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
+from divmeter.models import CallableModel  # noqa: E402
+from divmeter.runner import Runner  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
 
 WORK = Path(tempfile.mkdtemp(prefix="cf-store-"))
 UTC = timezone.utc

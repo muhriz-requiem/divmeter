@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from chronofence.util import canonical_json
+from divmeter.util import canonical_json
 
 UTC = timezone.utc
 

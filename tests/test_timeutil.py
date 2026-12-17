@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from chronofence.errors import SchemaError
-from chronofence.timeutil import end_of_day, is_date_only, iso, parse_datetime
+from divmeter.errors import SchemaError
+from divmeter.timeutil import end_of_day, is_date_only, iso, parse_datetime
 
 UTC = timezone.utc
 

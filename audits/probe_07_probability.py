@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 from _probe_util import check, close, note, summary_line
-from chronofence.evaluate import brier, calibration_table, log_loss
+from divmeter.evaluate import brier, calibration_table, log_loss
 
 
 def attempt(fn, *args, **kw):

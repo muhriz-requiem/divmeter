@@ -6,8 +6,8 @@
 
 ```powershell
 python examples/quickstart.py
-python -m chronofence ingest --db demo.sqlite3 --csv examples/records.csv
-python -m chronofence runs --db demo.sqlite3
+python -m divmeter ingest --db demo.sqlite3 --csv examples/records.csv
+python -m divmeter runs --db demo.sqlite3
 ```
 
 The quickstart model is deliberately handed the signal. A "detected" report there is a plumbing check, not a research result.

@@ -1,7 +1,8 @@
 # Roadmap
 
-> Status 2026-12-14: 0.1.2 fixes the premise-challenge defects. v0.4 and v1.0
-> are **frozen** until external users, a human audit pass, signed/timestamped
+> Status 2026-12-16: 0.2.0 renames the project from Chronofence to Divmeter
+> with no behavior changes. 0.1.2 fixed the premise-challenge defects. v0.4 and
+> v1.0 are **frozen** until external users, a human audit pass, signed/timestamped
 > manifests, and demand evidence exist; new connectors and literature pilots
 > are frozen until the minimal validation loop closes (see `audits/premise-challenge-2026-12-14.md`).
 
@@ -58,7 +59,7 @@
 ## v1.0 — the standard (frozen until signed/timestamped manifests + external review)
 
 - [ ] Stable schema and versioned manifest format.
-- [ ] "Chronofence Verified" badge and verification endpoint (frozen; needs signature/TSA/transparency design).
+- [ ] "Divmeter Verified" badge and verification endpoint (frozen; needs signature/TSA/transparency design).
 - [ ] Integrations: Inspect, Promptfoo, MLflow, Weights & Biases, QuantConnect.
 - [ ] Python and JavaScript clients.
 - [ ] Academic citation and a methods paper.
@@ -78,4 +79,4 @@
 - A model provider.
 - A replacement for point-in-time vendors at enterprise scale.
 
-Chronofence is the audit layer between the data and the claim.
+Divmeter is the audit layer between the data and the claim.

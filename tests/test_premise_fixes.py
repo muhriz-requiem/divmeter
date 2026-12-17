@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-import chronofence.cli as cli
-from chronofence import SourceRecord, Store
-from chronofence.audit import verify_run
-from chronofence.connectors.gdelt import GdeltConnector
-from chronofence.errors import RecordConflict
-from chronofence.evaluate import evaluate_run, permutation_test
-from chronofence.models import CallableModel
-from chronofence.prompt import ContextBundle
-from chronofence.runner import Runner
-from chronofence.util import canonical_json
+import divmeter.cli as cli
+from divmeter import SourceRecord, Store
+from divmeter.audit import verify_run
+from divmeter.connectors.gdelt import GdeltConnector
+from divmeter.errors import RecordConflict
+from divmeter.evaluate import evaluate_run, permutation_test
+from divmeter.models import CallableModel
+from divmeter.prompt import ContextBundle
+from divmeter.runner import Runner
+from divmeter.util import canonical_json
 
 UTC = timezone.utc
 AS_OF = datetime(2025, 1, 31, tzinfo=UTC)

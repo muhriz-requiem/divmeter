@@ -1,7 +1,11 @@
 # Limitations
 
 This note separates **limits of the method** from **limits of this
-implementation** and **limits of the current evidence**. It describes 0.1.2.
+implementation** and **limits of the current evidence**. It describes 0.2.0.
+
+## Renamed in 0.2.0
+
+- The project and package are renamed from Chronofence to Divmeter: distribution and import package `divmeter`, CLI `divmeter`, error base class `DivmeterError`, default store `divmeter.sqlite3`, environment variable `DIVMETER_USER_AGENT`, and manifest/config key `divmeter_version`. There are no behavior changes from 0.1.2. Historical audit reports, CHANGELOG entries, and research results produced under the working name Chronofence keep that name as provenance.
 
 ## Fixed in 0.1.2 (premise-challenge follow-up)
 
@@ -14,7 +18,7 @@ implementation** and **limits of the current evidence**. It describes 0.1.2.
 - **`score` verifies first.** `evaluate_run` calls `verify_run`; a failing run
   gets an `unverified run:` verdict prefix and `verification_passed=False`.
 - **Entity scoping is consistent on connector-like records.** The runner and
-  `ContextBundle.from_snapshot` share `chronofence/scope.py`. Entity matching
+  `ContextBundle.from_snapshot` share `divmeter/scope.py`. Entity matching
   normalises case, a leading `CIK`, and zero-padded numeric ids; EDGAR records
   keep `ticker` when fetched through `fetch_ticker`. Untagged records are
   excluded from every entity context unless `allow_untagged=True` or
@@ -184,6 +188,9 @@ implementation** and **limits of the current evidence**. It describes 0.1.2.
 - **Audit reports are revision-stale.** Some pinned snapshots predate later
   code changes; cite hashes and re-pin before citing them as current-state
   evidence.
-- **Name and release.** "Chronofence" is provisional and has not been cleared;
-  the cloud/certification roadmap is frozen until external validation, human
-  review, signing/timestamping, and demand evidence exist.
+- **Name and release.** "Divmeter" was adopted as the working name on
+  2026-12-16 after a preliminary web/package/GitHub screen (PyPI, npm, crates.io,
+  RubyGems and GitHub returned no exact match; no exact company or trademark hit
+  surfaced). It is **not** legal clearance, and the `.com` was not reserved at
+  check time. The cloud/certification roadmap is frozen until external
+  validation, human review, signing/timestamping, and demand evidence exist.

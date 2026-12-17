@@ -5,14 +5,14 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from chronofence.audit import verify_run
-from chronofence.errors import RecordConflict, TemporalLeakError
-from chronofence.models import CallableModel
-from chronofence.runner import Runner
-from chronofence.schema import SourceRecord
-from chronofence.store import Store
-from chronofence.timeutil import iso
-from chronofence.util import sha256_text
+from divmeter.audit import verify_run
+from divmeter.errors import RecordConflict, TemporalLeakError
+from divmeter.models import CallableModel
+from divmeter.runner import Runner
+from divmeter.schema import SourceRecord
+from divmeter.store import Store
+from divmeter.timeutil import iso
+from divmeter.util import sha256_text
 
 UTC = timezone.utc
 AS_OF = datetime(2025, 1, 31, tzinfo=UTC)
@@ -443,7 +443,7 @@ def test_cutoff_uses_outcome_window_not_decision_date() -> None:
 def test_ingest_ingested_at_is_a_timestamp_column(tmp_path) -> None:
     import csv
 
-    from chronofence.cli import main
+    from divmeter.cli import main
 
     db = tmp_path / "test.sqlite3"
     csv_path = tmp_path / "records.csv"

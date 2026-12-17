@@ -1,13 +1,16 @@
-"""Seeded leakage-inflation calibration using Chronofence 0.1.2.
+"""Seeded leakage-inflation calibration using Divmeter 0.2.0.
+
+The committed results were generated with the working-name predecessor
+Chronofence 0.1.2; the code path is unchanged.
 
 This script is a research probe, not a package feature. It uses only the
-public Chronofence API (Store, SourceRecord, Runner, CallableModel,
+public Divmeter API (Store, SourceRecord, Runner, CallableModel,
 evaluate_run) and standard-library Python. It does not call any external
 service or use any API key.
 
 The experiment is synthetic by construction. It asks how much a leaked
 future-dependent record can inflate a rank IC, and which leak variants are
-visible to Chronofence's audit and verifier.
+visible to Divmeter's audit and verifier.
 
 Run from the repository root:
 
@@ -29,10 +32,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from chronofence import SourceRecord, Store
-from chronofence.evaluate import evaluate_run
-from chronofence.models import CallableModel
-from chronofence.runner import Runner
+from divmeter import SourceRecord, Store
+from divmeter.evaluate import evaluate_run
+from divmeter.models import CallableModel
+from divmeter.runner import Runner
 
 HERE = Path(__file__).resolve().parent
 QUESTION = "Rank this entity by its forward outcome. Higher is better."
@@ -880,7 +883,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     replication_summary = summarize_replication(replication)
     payload = {
         "mode": args.mode,
-        "chronofence_version": "0.1.2",
+        "divmeter_version": "0.2.0",
         "config": config,
         "primary": primary,
         "dose_response": dose,

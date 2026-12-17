@@ -155,13 +155,13 @@ def _cmd_verify(args: argparse.Namespace) -> int:
 def _cmd_edgar(args: argparse.Namespace) -> int:
     user_agent = (
         args.user_agent
-        or os.environ.get("CHRONOFENCE_USER_AGENT")
+        or os.environ.get("DIVMETER_USER_AGENT")
         or os.environ.get("SEC_USER_AGENT")
     )
     if not user_agent:
         print(
             "SEC requires a User-Agent with a contact email. Set "
-            "CHRONOFENCE_USER_AGENT='Chronofence/0.1 (you@example.com)' "
+            "DIVMETER_USER_AGENT='Divmeter/0.2 (you@example.com)' "
             "or pass --user-agent.",
             file=sys.stderr,
         )
@@ -232,8 +232,8 @@ def _cmd_edgar(args: argparse.Namespace) -> int:
 def _cmd_gdelt(args: argparse.Namespace) -> int:
     user_agent = (
         args.user_agent
-        or os.environ.get("CHRONOFENCE_USER_AGENT")
-        or "Chronofence/0.1"
+        or os.environ.get("DIVMETER_USER_AGENT")
+        or "Divmeter/0.2"
     )
     try:
         client = HttpClient(
@@ -289,7 +289,7 @@ def _cmd_gdelt(args: argparse.Namespace) -> int:
 
 
 def _cmd_fred(args: argparse.Namespace) -> int:
-    user_agent = args.user_agent or "Chronofence/0.1"
+    user_agent = args.user_agent or "Divmeter/0.2"
     store: Store | None = None
     try:
         client = HttpClient(
@@ -398,18 +398,18 @@ def _cmd_runs(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="chronofence",
+        prog="divmeter",
         description="Point-in-time data, leakage audits, and reproducible evaluation.",
     )
-    parser.add_argument("--version", action="version", version=f"chronofence {__version__}")
+    parser.add_argument("--version", action="version", version=f"divmeter {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     init = sub.add_parser("init", help="create a store")
-    init.add_argument("--db", default="chronofence.sqlite3")
+    init.add_argument("--db", default="divmeter.sqlite3")
     init.set_defaults(func=_cmd_init)
 
     ingest = sub.add_parser("ingest", help="load records from CSV")
-    ingest.add_argument("--db", default="chronofence.sqlite3")
+    ingest.add_argument("--db", default="divmeter.sqlite3")
     ingest.add_argument("--csv", required=True)
     ingest.set_defaults(func=_cmd_ingest)
 
@@ -424,7 +424,7 @@ def build_parser() -> argparse.ArgumentParser:
     demo.set_defaults(func=_cmd_demo)
 
     score = sub.add_parser("score", help="score a run")
-    score.add_argument("--db", default="chronofence.sqlite3")
+    score.add_argument("--db", default="divmeter.sqlite3")
     score.add_argument("--run-id", required=True)
     score.add_argument("--permutations", type=int, default=2000)
     score.add_argument("--power-draws", type=int, default=500)
@@ -443,13 +443,13 @@ def build_parser() -> argparse.ArgumentParser:
     score.set_defaults(func=_cmd_score)
 
     verify = sub.add_parser("verify", help="verify a run's manifest")
-    verify.add_argument("--db", default="chronofence.sqlite3")
+    verify.add_argument("--db", default="divmeter.sqlite3")
     verify.add_argument("--run-id", required=True)
     verify.add_argument("--json", action="store_true")
     verify.set_defaults(func=_cmd_verify)
 
     edgar = sub.add_parser("edgar", help="ingest SEC EDGAR filings")
-    edgar.add_argument("--db", default="chronofence.sqlite3")
+    edgar.add_argument("--db", default="divmeter.sqlite3")
     edgar.add_argument("--cik", action="append", default=[], help="repeatable")
     edgar.add_argument("--ticker", action="append", default=[], help="repeatable")
     edgar.add_argument(
@@ -467,7 +467,7 @@ def build_parser() -> argparse.ArgumentParser:
     edgar.set_defaults(func=_cmd_edgar)
 
     gdelt = sub.add_parser("gdelt", help="ingest GDELT news articles")
-    gdelt.add_argument("--db", default="chronofence.sqlite3")
+    gdelt.add_argument("--db", default="divmeter.sqlite3")
     gdelt.add_argument("--query", action="append", required=True)
     gdelt.add_argument("--start", default=None)
     gdelt.add_argument("--end", default=None)
@@ -478,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     gdelt.set_defaults(func=_cmd_gdelt)
 
     fred = sub.add_parser("fred", help="ingest FRED/ALFRED observations")
-    fred.add_argument("--db", default="chronofence.sqlite3")
+    fred.add_argument("--db", default="divmeter.sqlite3")
     fred.add_argument("--series", action="append", required=True)
     fred.add_argument(
         "--as-of",
@@ -499,17 +499,17 @@ def build_parser() -> argparse.ArgumentParser:
     fred.set_defaults(func=_cmd_fred)
 
     manifest = sub.add_parser("manifest", help="print a run manifest as JSON")
-    manifest.add_argument("--db", default="chronofence.sqlite3")
+    manifest.add_argument("--db", default="divmeter.sqlite3")
     manifest.add_argument("--run-id", required=True)
     manifest.set_defaults(func=_cmd_manifest)
 
     audit = sub.add_parser("audit", help="print a run's leakage report")
-    audit.add_argument("--db", default="chronofence.sqlite3")
+    audit.add_argument("--db", default="divmeter.sqlite3")
     audit.add_argument("--run-id", required=True)
     audit.set_defaults(func=_cmd_audit)
 
     runs = sub.add_parser("runs", help="list runs")
-    runs.add_argument("--db", default="chronofence.sqlite3")
+    runs.add_argument("--db", default="divmeter.sqlite3")
     runs.set_defaults(func=_cmd_runs)
 
     return parser

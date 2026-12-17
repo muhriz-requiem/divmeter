@@ -2,7 +2,10 @@
 
 These are adversarial reviews by separate agents. They are **not source**; they
 are evidence about the source, and none is human peer review. Line numbers refer
-to the tree at review time and may drift after fixes.
+to the tree at review time and may drift after fixes. Reports dated before
+2026-12-16 refer to the project by its former working name, Chronofence; the
+package is now Divmeter 0.2.0. Dated reports and their quoted findings are kept
+as historical records, while current code/probes use the new name.
 
 | Audit | File | Status |
 |---|---|---|

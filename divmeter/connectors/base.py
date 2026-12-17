@@ -81,7 +81,7 @@ class HttpClient:
         if self.require_contact and "@" not in self.user_agent:
             raise ValueError(
                 "SEC requires a User-Agent with a contact email, for example "
-                "'Chronofence/0.1 (research; you@example.com)'."
+                "'Divmeter/0.2 (research; you@example.com)'."
             )
         if self.min_interval < 0:
             raise ValueError("min_interval must be non-negative")

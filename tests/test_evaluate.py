@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from chronofence.evaluate import (
+from divmeter.evaluate import (
     ICPoint,
     brier,
     log_loss,

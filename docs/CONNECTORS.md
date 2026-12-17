@@ -23,10 +23,10 @@ The test for a connector is not "does it parse?" It is "does a decision at time 
 
 ### Identity
 
-SEC requires a `User-Agent` with a contact address. The CLI reads `CHRONOFENCE_USER_AGENT` or `SEC_USER_AGENT`:
+SEC requires a `User-Agent` with a contact address. The CLI reads `DIVMETER_USER_AGENT` or `SEC_USER_AGENT`:
 
 ```powershell
-$env:CHRONOFENCE_USER_AGENT = "Chronofence/0.1 (research; you@example.com)"
+$env:DIVMETER_USER_AGENT = "Divmeter/0.2 (research; you@example.com)"
 ```
 
 The HTTP client also enforces the SEC host allowlist and a ~7 requests/second throttle.
@@ -40,7 +40,7 @@ The HTTP client also enforces the SEC host allowlist and a ~7 requests/second th
 
 ### The time mapping
 
-| Chronofence field | EDGAR source | Why |
+| Divmeter field | EDGAR source | Why |
 |---|---|---|
 | `event_time` | `reportDate` | The fiscal period or event the filing covers |
 | `published_at` | `acceptanceDateTime` | Parsed as America/New_York wall time when it ends in `Z` or has no offset, then converted to UTC (`acceptance_time_basis = eastern_assumed`); explicit offsets are honoured. Not yet validated against the SGML header/index `Accepted` time. |
@@ -55,20 +55,20 @@ The HTTP client also enforces the SEC host allowlist and a ~7 requests/second th
 
 ```powershell
 # Two years of 10-Ks and 10-Qs for Apple, with full primary-document text
-chronofence edgar --db research.sqlite3 --ticker AAPL `
+divmeter edgar --db research.sqlite3 --ticker AAPL `
   --forms 10-K,10-Q --since 2024-01-01 --include-text
 
 # Every form for a CIK, including archive files
-chronofence edgar --db research.sqlite3 --cik 0000320193 --forms all --archive
+divmeter edgar --db research.sqlite3 --cik 0000320193 --forms all --archive
 ```
 
 Python:
 
 ```python
-from chronofence import Store
-from chronofence.connectors import EdgarConnector, HttpClient
+from divmeter import Store
+from divmeter.connectors import EdgarConnector, HttpClient
 
-client = HttpClient("Chronofence/0.1 (research; you@example.com)")
+client = HttpClient("Divmeter/0.2 (research; you@example.com)")
 connector = EdgarConnector(client)
 records = connector.fetch_ticker(
     "AAPL",
@@ -111,7 +111,7 @@ No API key. The connector stores the headline, URL, domain, language, and source
 
 ### The time mapping
 
-| Chronofence field | GDELT source | Why |
+| Divmeter field | GDELT source | Why |
 |---|---|---|
 | `event_time` | `seendate` | The article's seen time in UTC |
 | `published_at` | `seendate` | The knowledge boundary |
@@ -140,7 +140,7 @@ GDELT relevance is noisy. A query for a company name will return unrelated artic
 ### Usage
 
 ```powershell
-chronofence gdelt --db research.sqlite3 `
+divmeter gdelt --db research.sqlite3 `
   --query '"Apple Inc" domain:reuters.com' `
   --start 2025-01-01 --end 2025-03-31 --max 250
 ```
@@ -159,7 +159,7 @@ An API key is required. Set `FRED_API_KEY`; do not commit it.
 
 ### The time mapping
 
-| Chronofence field | FRED source | Why |
+| Divmeter field | FRED source | Why |
 |---|---|---|
 | `event_time` | observation `date` | The period the value describes |
 | `published_at` | Explicit `as_of`: observation `realtime_start` (the vintage date). Latest: `realtime_start` + `vintage_lag_days`/`hours` | The vintage date is when the snapshot was current |
@@ -190,17 +190,17 @@ That selects the vintage current on that date. To enumerate the vintages themsel
 
 ```powershell
 $env:FRED_API_KEY = "..."
-chronofence fred --db research.sqlite3 --series GDP,CPIAUCSL `
+divmeter fred --db research.sqlite3 --series GDP,CPIAUCSL `
   --as-of 2025-01-31 --observation-start 2024-01-01
 ```
 
 Python:
 
 ```python
-from chronofence.connectors import FredConnector, HttpClient
+from divmeter.connectors import FredConnector, HttpClient
 
 connector = FredConnector(
-    HttpClient("Chronofence/0.1", allowed_hosts=frozenset({"api.stlouisfed.org"}), require_contact=False),
+    HttpClient("Divmeter/0.2", allowed_hosts=frozenset({"api.stlouisfed.org"}), require_contact=False),
     api_key="...",
 )
 records = connector.fetch("GDP", as_of="2025-01-31", observation_start="2024-01-01")

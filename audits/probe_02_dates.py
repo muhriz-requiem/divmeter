@@ -6,8 +6,8 @@ import math
 from datetime import date, datetime, timedelta, timezone
 
 from _probe_util import check, close, note, rows_for, spearman_exact, summary_line, utc
-from chronofence.errors import SchemaError
-from chronofence.evaluate import rank_ic_by_date
+from divmeter.errors import SchemaError
+from divmeter.evaluate import rank_ic_by_date
 
 D1, D2, D3 = "2025-01-31", "2025-02-28", "2025-03-31"
 

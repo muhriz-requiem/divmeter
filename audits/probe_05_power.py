@@ -10,7 +10,7 @@ from scipy.integrate import quad
 from scipy.optimize import brentq
 
 from _probe_util import check, close, note, summary_line
-from chronofence.evaluate import mdes, power_simulation, t_critical
+from divmeter.evaluate import mdes, power_simulation, t_critical
 
 
 def exact_power(effect: float, n: int, sd: float, alpha: float = 0.05) -> float:

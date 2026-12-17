@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from chronofence import RecordConflict, SchemaError, SourceRecord, Store
-from chronofence.leakage import audit_context
+from divmeter import RecordConflict, SchemaError, SourceRecord, Store
+from divmeter.leakage import audit_context
 
 UTC = timezone.utc
 

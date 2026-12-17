@@ -3,8 +3,8 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "chronofence"
-version = "0.1.2"
+name = "divmeter"
+version = "0.2.0"
 description = "Point-in-time data, leakage audits, and reproducible evaluation for AI forecasting."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -36,13 +36,13 @@ stats = ["numpy>=1.26", "scipy>=1.11"]
 dev = ["pytest>=8", "numpy>=1.26", "scipy>=1.11"]
 
 [project.scripts]
-chronofence = "chronofence.cli:main"
+divmeter = "divmeter.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["chronofence*"]
+include = ["divmeter*"]
 
 [tool.setuptools.package-data]
-chronofence = ["py.typed"]
+divmeter = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

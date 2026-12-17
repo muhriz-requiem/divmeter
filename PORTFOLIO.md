@@ -1,6 +1,6 @@
-# Chronofence — a temporal fence for AI research
+# Divmeter — a temporal fence for AI research
 
-**A ten-minute case study.** Chronofence is an alpha Python library that makes an LLM experiment's knowledge boundary explicit, enforced, and auditable.
+**A ten-minute case study.** Divmeter is an alpha Python library that makes an LLM experiment's knowledge boundary explicit, enforced, and auditable.
 
 ## The problem
 
@@ -8,7 +8,7 @@ An LLM score is evidence only if the model could not see the future. The leak is
 
 The harder failure is pretraining contamination: the context can be immaculate and the model still knows the answer. That is not decidable from a prompt. The honest response is to measure suspicion, not claim cleanliness.
 
-Chronofence separates the two. Pipeline leakage is decidable **given honest metadata**: the store can prove no record with `published_at > as_of` entered a prompt. It cannot prove a vendor's `published_at` is true or remove what a model has memorized. Both limits are in [`docs/LEAKAGE.md`](docs/LEAKAGE.md).
+Divmeter separates the two. Pipeline leakage is decidable **given honest metadata**: the store can prove no record with `published_at > as_of` entered a prompt. It cannot prove a vendor's `published_at` is true or remove what a model has memorized. Both limits are in [`docs/LEAKAGE.md`](docs/LEAKAGE.md).
 
 ## The design
 
@@ -50,7 +50,7 @@ Three connectors ship. EDGAR maps `acceptanceDateTime` to `published_at` and `re
 - **The demo is synthetic.** It validates enforcement, not data. The premise that many published results leak is an open question, not a measured fact.
 - **Statistics.** Dates are independent in the fallback, so overlapping horizons and serial correlation inflate t. The HAC interval is not the verdict gate at small n: the probe file still prints `[FAIL]`, with anti-conservative HAC t at six dates and 0.72 iid coverage at φ=0.9. MDES is approximate and depends on a between-date sd.
 - **Verification is reproducibility, not truth.** The manifest is hash-linked but unsigned, untimestamped, and overwritten by a same-config rerun.
-- **Scale and scope.** Snapshots are a full-table scan: fine for thousands of rows, not millions. There is no causal identification, price adapter, or index history; the name is provisional.
+- **Scale and scope.** Snapshots are a full-table scan: fine for thousands of rows, not millions. There is no causal identification, price adapter, or index history; the name is uncleared.
 
 ## Research agenda
 
@@ -67,7 +67,7 @@ The estimator comes from the LLM analyst overlay materials (self-audit 10/14, bo
 ## Five claims a reviewer should check
 
 1. **The fence is enforced by the store.** A record published after `as_of` is absent from the snapshot and present in the excluded evidence.
-2. **The leaky arm is blocked.** `python -m chronofence demo` prints +1.000 IC, 247 errors, and a temporal-leakage verdict on the fourth row.
+2. **The leaky arm is blocked.** `python -m divmeter demo` prints +1.000 IC, 247 errors, and a temporal-leakage verdict on the fourth row.
 3. **Revisions do not overwrite.** A snapshot before the second publication returns version 1, and an expired revision does not resurrect it.
 4. **`verify` is reproducibility, not truth.** It rebuilds prompts and hashes and detects drift; it does not certify the data, and the manifest is unsigned.
 5. **The limits are visible.** The README and leakage doc say the tool cannot validate vendor timestamps or remove pretraining knowledge, and caveats sit beside the score.

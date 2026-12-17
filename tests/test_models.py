@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from chronofence.models import OpenAICompatibleModel, parse_json_object, parse_score
-from chronofence.runner import cache_key_for
+from divmeter.models import OpenAICompatibleModel, parse_json_object, parse_score
+from divmeter.runner import cache_key_for
 
 UTC = timezone.utc
 

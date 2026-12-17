@@ -13,7 +13,7 @@ IMPORT_PATTERN = re.compile(
 def test_core_has_no_mcp_namespace_imports() -> None:
     offenders = [
         str(path)
-        for path in (ROOT / "chronofence").rglob("*.py")
+        for path in (ROOT / "divmeter").rglob("*.py")
         if IMPORT_PATTERN.search(path.read_text(encoding="utf-8"))
     ]
     assert offenders == []

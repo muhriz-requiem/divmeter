@@ -1,4 +1,4 @@
-"""A ten-line tour of Chronofence.
+"""A ten-line tour of Divmeter.
 
 Run from the repository root:
 
@@ -16,11 +16,11 @@ from pathlib import Path
 # Allow the example to run from a fresh checkout without `pip install -e .`.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from chronofence import SourceRecord, Store
-from chronofence.evaluate import evaluate_run, format_report
-from chronofence.models import CallableModel, parse_json_object
-from chronofence.runner import Runner
-from chronofence.timeutil import iso
+from divmeter import SourceRecord, Store
+from divmeter.evaluate import evaluate_run, format_report
+from divmeter.models import CallableModel, parse_json_object
+from divmeter.runner import Runner
+from divmeter.timeutil import iso
 
 UTC = timezone.utc
 DATES = [datetime(2025, 1, 31, tzinfo=UTC), datetime(2025, 2, 28, tzinfo=UTC)]

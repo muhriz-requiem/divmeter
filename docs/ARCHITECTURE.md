@@ -1,6 +1,6 @@
 # Architecture
 
-Chronofence is a small library with one strong invariant: **a strict snapshot cannot contain a fact that was not public at the decision time.** Everything else is in service of making that invariant useful.
+Divmeter is a small library with one strong invariant: **a strict snapshot cannot contain a fact that was not public at the decision time.** Everything else is in service of making that invariant useful.
 
 ## Module map
 

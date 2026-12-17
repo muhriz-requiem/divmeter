@@ -9,7 +9,7 @@ import statsmodels.api as sm
 from statsmodels.stats.sandwich_covariance import cov_hac
 
 from _probe_util import check, close, note, summary_line
-from chronofence.evaluate import ICPoint, newey_west_se, summarize_ic, t_critical
+from divmeter.evaluate import ICPoint, newey_west_se, summarize_ic, t_critical
 
 
 def sm_se(values, lag):

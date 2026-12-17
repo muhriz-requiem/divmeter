@@ -8,7 +8,7 @@ import random
 import numpy as np
 
 from _probe_util import check, close, note, rows_for, summary_line
-from chronofence.evaluate import permutation_test, rank_ic_by_date, spearman, summarize_ic
+from divmeter.evaluate import permutation_test, rank_ic_by_date, spearman, summarize_ic
 
 DATES6 = [f"2025-{m:02d}-28" for m in range(1, 7)]
 

@@ -1,8 +1,8 @@
-# Chronofence
+# Divmeter
 
 **A temporal fence for AI research.** Point-in-time data, leakage audits, and reproducible evaluation for models that forecast markets, firms, or events.
 
-> Working name. Alpha. MIT licensed.
+> Alpha. MIT licensed. Formerly Chronofence (v0.1.x); renamed Divmeter in 0.2.0.
 
 An LLM score is only evidence if the model could not see the future. In practice, the future leaks in through the plumbing:
 
@@ -12,7 +12,7 @@ An LLM score is only evidence if the model could not see the future. In practice
 - a backtest uses today's index membership;
 - the model's **training data** already contains the outcome.
 
-The first four are pipeline bugs. Chronofence makes the knowledge boundary **explicit and auditable**: a publication time is required, revisions are preserved, and every snapshot can be rebuilt. That prevents the subset visible in the metadata — a future record, an overwritten restatement, a backfilled series. It cannot verify that a vendor's publication time is true, and index membership needs a separate history. The fifth cannot be fenced; it has to be measured, and Chronofence gives you the tests to argue about it.
+The first four are pipeline bugs. Divmeter makes the knowledge boundary **explicit and auditable**: a publication time is required, revisions are preserved, and every snapshot can be rebuilt. That prevents the subset visible in the metadata — a future record, an overwritten restatement, a backfilled series. It cannot verify that a vendor's publication time is true, and index membership needs a separate history. The fifth cannot be fenced; it has to be measured, and Divmeter gives you the tests to argue about it.
 
 ## What it does
 
@@ -35,20 +35,20 @@ The design rule is simple: **time is a type, not a column**. A decision has one 
 ```powershell
 # from a clone of this repository
 pip install -e .
-python -m chronofence demo
+python -m divmeter demo
 ```
 
 The demo uses an in-memory store by default. To inspect the runs afterward with `score` and `verify`, persist it:
 
 ```powershell
-python -m chronofence demo --db demo.sqlite3 --force
-python -m chronofence verify --db demo.sqlite3 --run-id demo-honest
+python -m divmeter demo --db demo.sqlite3 --force
+python -m divmeter verify --db demo.sqlite3 --run-id demo-honest
 ```
 
-A wheel and source distribution are built in `dist/`. A clean-venv install was verified on 2026-12-14: `chronofence --version` returns `0.1.2`, and the installed demo writes 8 tables (including `outcome_events`), 480 sources, 4 runs, 960 decisions, and 960 outcomes with exit 0.
+A wheel and source distribution are built in `dist/`. A clean-venv install was verified on 2026-12-16: `divmeter --version` returns `0.2.0`, and the installed demo writes 8 tables (including `outcome_events`), 480 sources, 4 runs, 960 decisions, and 960 outcomes with exit 0.
 
 ```powershell
-pip install dist/chronofence-0.1.2-py3-none-any.whl
+pip install dist/divmeter-0.2.0-py3-none-any.whl
 ```
 
 The demo is deliberately a tautology: each date's outcomes are a permutation of its signals, so the honest IC is zero by construction and the cheater's is one. It proves the fence, not the data. A fiscal-date join, where `published_at` is asserted as the event date, can still pass. The demo builds 480 synthetic records and runs four arms:
@@ -60,7 +60,7 @@ The demo is deliberately a tautology: each date's outcomes are a permutation of 
 | cheater | **off** | **+1.000** | degenerate | 0.002 | **247** | **invalid: temporal leakage** |
 | random | on | −0.069 | −1.24 | 0.323 | 0 | null |
 
-The demo table omits MDES because the synthetic panel's between-date sd is not a realistic power estimate; `chronofence score` prints the MDES for a real run.
+The demo table omits MDES because the synthetic panel's between-date sd is not a realistic power estimate; `divmeter score` prints the MDES for a real run.
 
 The cheater reads a `realized=` value that only exists in a record published *after* the decision date. With the fence on, it cannot see that record and scores exactly like the honest model. With the fence off, it scores a perfect IC — and the auditor reports hard errors on all 240 decisions, six contaminated-snapshot errors, and one run-level non-strict error (247 total), before the number can be believed.
 
@@ -70,9 +70,9 @@ That is the product in one table: **a high score is not a finding until the know
 
 ```python
 from datetime import datetime, timezone
-from chronofence import Store, SourceRecord
-from chronofence.models import OpenAICompatibleModel, parse_json_object
-from chronofence.runner import Runner
+from divmeter import Store, SourceRecord
+from divmeter.models import OpenAICompatibleModel, parse_json_object
+from divmeter.runner import Runner
 
 store = Store("research.sqlite3")
 store.add_source(
@@ -113,17 +113,17 @@ print(result.run_id, result.decisions, result.passed_leakage)
 ## CLI
 
 ```text
-chronofence init    --db research.sqlite3
-chronofence ingest  --db research.sqlite3 --csv records.csv
-chronofence edgar   --db research.sqlite3 --ticker AAPL --forms 10-K,10-Q --since 2024-01-01
-chronofence gdelt   --db research.sqlite3 --query '"Apple Inc"' --start 2025-01-01 --end 2025-03-31
-chronofence fred    --db research.sqlite3 --series GDP,CPIAUCSL --as-of 2025-01-31
-chronofence demo    --db :memory:
-chronofence runs    --db research.sqlite3
-chronofence score   --db research.sqlite3 --run-id run_... --design-sd 0.35
-chronofence verify  --db research.sqlite3 --run-id run_...
-chronofence audit   --db research.sqlite3 --run-id run_...
-chronofence manifest --db research.sqlite3 --run-id run_...
+divmeter init    --db research.sqlite3
+divmeter ingest  --db research.sqlite3 --csv records.csv
+divmeter edgar   --db research.sqlite3 --ticker AAPL --forms 10-K,10-Q --since 2024-01-01
+divmeter gdelt   --db research.sqlite3 --query '"Apple Inc"' --start 2025-01-01 --end 2025-03-31
+divmeter fred    --db research.sqlite3 --series GDP,CPIAUCSL --as-of 2025-01-31
+divmeter demo    --db :memory:
+divmeter runs    --db research.sqlite3
+divmeter score   --db research.sqlite3 --run-id run_... --design-sd 0.35
+divmeter verify  --db research.sqlite3 --run-id run_...
+divmeter audit   --db research.sqlite3 --run-id run_...
+divmeter manifest --db research.sqlite3 --run-id run_...
 ```
 
 `ingest` expects `logical_id`, `event_time`, and `published_at`; everything else is optional. Extra columns become `payload`.
@@ -163,7 +163,7 @@ A 2025 snapshot sees version 1. A 2026 snapshot sees version 2. Neither overwrit
 | Cutoff contrast | Suspicious pre-cutoff skill | Proof of contamination |
 | Recall probe | Suspicious post-cutoff recall | Proof of contamination |
 
-The runner executes `audit_context` on every prompt. **Cutoff contrast** is a scoring step (`chronofence score --cutoff ...`), and the **recall probe** is a library helper for manual review; neither runs automatically. The table mixes run-time enforcement with available tests, and the distinction matters.
+The runner executes `audit_context` on every prompt. **Cutoff contrast** is a scoring step (`divmeter score --cutoff ...`), and the **recall probe** is a library helper for manual review; neither runs automatically. The table mixes run-time enforcement with available tests, and the distinction matters.
 
 Pipeline leakage is decidable **given honest metadata**. The store can prove that no record with `published_at > as_of` entered a prompt. It cannot prove that a vendor's `published_at` is true; EDGAR records `published_at_source` (acceptance or conservative filing-date fallback), FRED records `published_at_basis`, GDELT preserves raw `seendate` (indexing time), and a CSV `published_at` is an assertion.
 
@@ -174,8 +174,8 @@ Pretraining contamination is not decidable. If you know the model's cutoff, pass
 ### SEC EDGAR
 
 ```powershell
-$env:CHRONOFENCE_USER_AGENT = "Chronofence/0.1 (research; you@example.com)"
-chronofence edgar --db research.sqlite3 --ticker AAPL `
+$env:DIVMETER_USER_AGENT = "Divmeter/0.2 (research; you@example.com)"
+divmeter edgar --db research.sqlite3 --ticker AAPL `
   --forms 10-K,10-Q --since 2024-01-01 --include-text
 ```
 
@@ -186,7 +186,7 @@ It also resolves tickers to CIKs, throttles to the SEC's rate limit, enforces a 
 ### GDELT
 
 ```powershell
-chronofence gdelt --db research.sqlite3 `
+divmeter gdelt --db research.sqlite3 `
   --query '"Apple Inc" domain:reuters.com' `
   --start 2025-01-01 --end 2025-03-31 --max 250
 ```
@@ -197,7 +197,7 @@ GDELT's `seendate` is the knowledge time. The connector stores the headline, URL
 
 ```powershell
 $env:FRED_API_KEY = "..."
-chronofence fred --db research.sqlite3 --series GDP,CPIAUCSL `
+divmeter fred --db research.sqlite3 --series GDP,CPIAUCSL `
   --as-of 2025-01-31 --observation-start 2024-01-01
 ```
 
@@ -212,7 +212,7 @@ The connector requests the vintage current at `--as-of` (`realtime_start = realt
 
 ## Why rank IC, not accuracy
 
-For a cross-sectional forecast, accuracy hides the question. A model can be right on average and useless in the cross-section, or wrong on average and useful. Chronofence reports:
+For a cross-sectional forecast, accuracy hides the question. A model can be right on average and useless in the cross-section, or wrong on average and useful. Divmeter reports:
 
 - **mean rank IC** and its between-date distribution;
 - a **within-date permutation null** (shuffle outcomes, keep the date structure);
@@ -238,9 +238,9 @@ This estimator is adapted from an independent research project on LLM analyst ov
 
 ## What verification means
 
-`chronofence verify` rebuilds each prompt from the stored template and the stored context, recomputes its hash, checks the run ledger hash, the outcome anchor and outcome chains, the stored manifest hash, and snapshots for every configured date. A passing report means the stored prompts, response hashes, forecast bodies, outcome history, manifest, and snapshots are internally consistent; it does not mean the inputs are true or that the model and scores were re-generated. Verification is reproducibility, not truth.
+`divmeter verify` rebuilds each prompt from the stored template and the stored context, recomputes its hash, checks the run ledger hash, the outcome anchor and outcome chains, the stored manifest hash, and snapshots for every configured date. A passing report means the stored prompts, response hashes, forecast bodies, outcome history, manifest, and snapshots are internally consistent; it does not mean the inputs are true or that the model and scores were re-generated. Verification is reproducibility, not truth.
 
-The same distinction applies to a manifest: it is a hash-linked claim about a run, not a certificate that the underlying data is correct. There is no signature, timestamp authority, or transparency log yet. "Chronofence Verified" should be read as "manifest verified," never "data verified."
+The same distinction applies to a manifest: it is a hash-linked claim about a run, not a certificate that the underlying data is correct. There is no signature, timestamp authority, or transparency log yet. "Divmeter Verified" should be read as "manifest verified," never "data verified."
 
 Runs are not append-only: a same-config rerun updates the manifest. Use a distinct `run_id` per execution for immutable evidence; an append-only run log is on the roadmap.
 
@@ -270,7 +270,7 @@ Runs are not append-only: a same-config rerun updates the manifest. Use a distin
 - **v0.2** — SEC EDGAR, GDELT, and FRED/ALFRED done; Polymarket and prices next (frozen until external validation); async runner; cost ledger.
 - **v0.3** — canary tests, recall-probe reports, HTML audit dashboard.
 - **v0.4** — hosted audit API and team workspaces (frozen).
-- **v1.0** — stable schema, "Chronofence Verified" manifest, integrations with common eval tools (frozen until signed/timestamped manifests and external review).
+- **v1.0** — stable schema, "Divmeter Verified" manifest, integrations with common eval tools (frozen until signed/timestamped manifests and external review).
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`docs/PRODUCT.md`](docs/PRODUCT.md).
 

@@ -1,7 +1,8 @@
 # Seeded leakage-inflation calibration
 
-**Pilot result, 2026-12-15; extended 2026-12-16.** Synthetic experiment with
-Chronofence 0.1.2.
+**Pilot result, 2026-12-15; extended 2026-12-16.** Synthetic experiment whose
+results were generated with the working-name predecessor Chronofence 0.1.2;
+the code now ships as Divmeter 0.2.0 with no behavior change.
 It measures how much a future-dependent record inflates a rank IC, and which
 kinds of leakage the strict snapshot, audit, and verifier can see. It is not a
 leak-rate estimate and does not audit a published paper. Protocol:
@@ -12,7 +13,7 @@ leak-rate estimate and does not audit a published paper. Protocol:
 A leak record that is visible to the agent raises the mean rank IC from
 **0.102** to **0.457** in the primary panel (expected honest 0.096; expected
 leaky 0.483; difference **+0.355**). What changes across mechanisms is not the
-IC inflation; it is whether Chronofence catches the leak:
+IC inflation; it is whether Divmeter catches the leak:
 
 - A **true future record** let through by `strict=False` gets **931 leakage
   errors** and an `invalid: temporal leakage detected` verdict.
@@ -202,7 +203,7 @@ The full caveats are in [`protocol.md`](protocol.md).
 
 - [`protocol.md`](protocol.md) — questions, design, arms, metrics, limits.
 - [`run_study.py`](run_study.py) — reproducible pilot runner (standard library +
-  Chronofence only; no API keys or network calls).
+  Divmeter only; no API keys or network calls).
 - [`results/study.json`](results/study.json) — full machine-readable results.
 - [`results/primary.csv`](results/primary.csv),
   [`results/dose_response.csv`](results/dose_response.csv),

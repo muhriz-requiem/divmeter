@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-16
+
+Rename release; no behavior changes from 0.1.2.
+
+- Project, GitHub repository, distribution, import package and CLI renamed from Chronofence to **Divmeter**: `pip install divmeter`, `import divmeter`, `python -m divmeter`, console script `divmeter`.
+- Compatibility surfaces renamed: base error class `DivmeterError`, default store path `divmeter.sqlite3`, environment variable `DIVMETER_USER_AGENT`, and run manifest/config key `divmeter_version` (was `chronofence_version`).
+- Docs, current design notes, tests, CI, examples, audit probe scripts, and research runners updated to the new name; `CITATION.cff` version and title updated.
+- Historical provenance retained: CHANGELOG entries before 0.2.0, dated audit reports, and research result files generated under 0.1.2 keep the former working name Chronofence.
+- Name status: preliminary screen on 2026-12-16 found no exact package/registry, GitHub repository, company, or trademark match and no DNS on common domains; this is not legal clearance and common `.com` was not reserved. PyPI publication remains deferred.
+- Tests: 172 tests; no runtime dependencies added.
+
 ## 0.1.2 — 2026-12-14
 
 Premise-challenge follow-up (see `audits/premise-challenge-2026-12-14.md`); fixes the P0 defects found by the independent agent pass and primary probes.

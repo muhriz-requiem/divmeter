@@ -14,8 +14,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from chronofence.connectors.base import HttpClient  # noqa: E402
-from chronofence.connectors.edgar import EdgarConnector  # noqa: E402
+from divmeter.connectors.base import HttpClient  # noqa: E402
+from divmeter.connectors.edgar import EdgarConnector  # noqa: E402
 
 CACHE = pathlib.Path(__file__).resolve().parent / "_cache"
 CACHE.mkdir(exist_ok=True)
@@ -24,7 +24,7 @@ try:
 except Exception:
     pass
 
-UA = "Chronofence-audit/0.0 (independent audit; muhri@example.com)"
+UA = "Divmeter-audit/0.0 (independent audit; muhri@example.com)"
 CIK = "0000320193"  # Apple Inc.
 
 
@@ -117,7 +117,7 @@ def main() -> int:
     print("doc bytes:", len(doc))
     print("doc first 120 bytes:", doc[:120])
 
-    from chronofence.connectors.edgar import html_to_text
+    from divmeter.connectors.edgar import html_to_text
 
     text = html_to_text(doc.decode("utf-8", "replace"))
     print("extracted chars:", len(text))

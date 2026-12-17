@@ -1,13 +1,13 @@
 # Contributing
 
-Chronofence is a small library with a strong invariant. Contributions are welcome if they make the boundary easier to trust.
+Divmeter is a small library with a strong invariant. Contributions are welcome if they make the boundary easier to trust.
 
 ## Setup
 
 ```powershell
 pip install -e ".[dev]"
 python -m pytest -q
-python -m chronofence demo
+python -m divmeter demo
 ```
 
 ## Principles
@@ -41,6 +41,6 @@ Open an issue with:
 - the smallest record set that reproduces it,
 - the `as_of` value,
 - the expected and actual snapshot,
-- the output of `chronofence verify`.
+- the output of `divmeter verify`.
 
 Please do not include confidential data.

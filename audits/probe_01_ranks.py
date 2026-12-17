@@ -8,7 +8,7 @@ import numpy as np
 from scipy import stats
 
 from _probe_util import check, close, note, spearman_exact, summary_line
-from chronofence.evaluate import average_ranks, pearson, spearman
+from divmeter.evaluate import average_ranks, pearson, spearman
 
 rng = np.random.default_rng(20261213)
 

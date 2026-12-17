@@ -32,7 +32,7 @@ The context is clean but the scoring is not.
 | Feature look-ahead | A feature is computed with future data | Yes, with a data audit |
 | Peeking | The analyst sees results before choosing the specification | Only with pre-registration |
 
-Chronofence handles the mechanical parts (explicit `horizon_end`, between-date IC, entity-block permutation, power/MDES). The human parts (pre-registration, multiple testing) remain yours. Dates are treated as independent; overlapping horizons and serial correlation require HAC/Newey-West or a block bootstrap, and the MDES is approximate.
+Divmeter handles the mechanical parts (explicit `horizon_end`, between-date IC, entity-block permutation, power/MDES). The human parts (pre-registration, multiple testing) remain yours. Dates are treated as independent; overlapping horizons and serial correlation require HAC/Newey-West or a block bootstrap, and the MDES is approximate.
 
 ## 3. Model leakage (pretraining contamination)
 
@@ -48,7 +48,7 @@ This is **not decidable** from the prompt. You can only build evidence.
 | **Post-cutoff holdout** | The cleanest test | Requires waiting or using recent events |
 | **Prospective run** | The gold standard | Slow |
 
-`cutoff_contrast` is a helper, not an automatic test. Run it from `chronofence score --cutoff ...` on a scored run. The recall probe is exposed as `leakage.recall_probe(model, entity, as_of)` and needs a human to read the output.
+`cutoff_contrast` is a helper, not an automatic test. Run it from `divmeter score --cutoff ...` on a scored run. The recall probe is exposed as `leakage.recall_probe(model, entity, as_of)` and needs a human to read the output.
 
 The honest sentence is: *"The result is consistent with skill on post-cutoff events, but pretraining contamination cannot be excluded; the cutoff contrast is X and the recall probe is Y."*
 
@@ -92,7 +92,7 @@ The cutoff is compared to `as_of + horizon_days`, not just `as_of`. A decision b
 
 ## Verification is not truth
 
-`chronofence verify` rebuilds each prompt from the stored template and context, rehashes snapshots listed in the manifest, and checks the manifest hash, ledger, and outcome anchor. A pass means the stored run is internally consistent. It does not mean the inputs are correct. A vendor's `published_at` can be wrong, and a backfilled store can be internally consistent. Publish the connector provenance field (`published_at_source` for EDGAR, `published_at_basis` for FRED, `seendate` for GDELT) and the connector version beside the manifest.
+`divmeter verify` rebuilds each prompt from the stored template and context, rehashes snapshots listed in the manifest, and checks the manifest hash, ledger, and outcome anchor. A pass means the stored run is internally consistent. It does not mean the inputs are correct. A vendor's `published_at` can be wrong, and a backfilled store can be internally consistent. Publish the connector provenance field (`published_at_source` for EDGAR, `published_at_basis` for FRED, `seendate` for GDELT) and the connector version beside the manifest.
 
 ## What not to say
 

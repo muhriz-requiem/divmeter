@@ -1,7 +1,9 @@
 # FRED / ALFRED vintage-discipline pilot
 
-**Pilot result, 2026-12-16.** Live public-data audit with Chronofence 0.1.2 and
-its shipped `FredConnector`. Three U.S. macro series, realtime window
+**Pilot result, 2026-12-16.** Live public-data audit whose results were
+generated with the working-name predecessor Chronofence 0.1.2; the code now
+ships as Divmeter 0.2.0 with no behavior change. It uses the shipped
+`FredConnector`. Three U.S. macro series, realtime window
 `2019-01-01` through `2023-12-31`, observation window `2018-01-01` through
 `2023-12-31`, pinned latest vintage on or before `2026-12-16`. It is not a
 leak-rate estimate, not an LLM study, and not a peer-reviewed finding.

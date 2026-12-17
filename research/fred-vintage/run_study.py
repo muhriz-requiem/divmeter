@@ -1,4 +1,7 @@
-"""FRED / ALFRED vintage-discipline pilot using Chronofence 0.1.2.
+"""FRED / ALFRED vintage-discipline pilot using Divmeter 0.2.0.
+
+The committed results were generated with the working-name predecessor
+Chronofence 0.1.2; the code path is unchanged.
 
 This is a research probe, not a package feature. It uses the shipped
 ``FredConnector``, ``HttpClient``, ``Store``, and ``audit_context`` against
@@ -38,10 +41,10 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from chronofence import SourceRecord, Store, parse_datetime
-from chronofence.connectors.base import HttpClient
-from chronofence.connectors.fred import FredConnector
-from chronofence.leakage import audit_context
+from divmeter import SourceRecord, Store, parse_datetime
+from divmeter.connectors.base import HttpClient
+from divmeter.connectors.fred import FredConnector
+from divmeter.leakage import audit_context
 
 HERE = Path(__file__).resolve().parent
 WINDOW_START = "2019-01-01"
@@ -597,7 +600,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "environment; do not pass it on the command line."
         )
     client = HttpClient(
-        user_agent="Chronofence/0.1 research (fred-vintage pilot)",
+        user_agent="Divmeter/0.2 research (fred-vintage pilot)",
         allowed_hosts={"api.stlouisfed.org"},
         require_contact=False,
         min_interval=0.7,
@@ -696,7 +699,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     payload = {
         "pilot": "fred-vintage",
-        "chronofence_version": "0.1.2",
+        "divmeter_version": "0.2.0",
         "retrieved_at_utc": retrieved_at,
         "config": {
             "window_start": WINDOW_START,

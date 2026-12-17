@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 from _probe_util import check, note, rows_for, summary_line
-from chronofence.evaluate import rank_ic_by_date, summarize_ic
+from divmeter.evaluate import rank_ic_by_date, summarize_ic
 
 DATES = [f"2025-{m:02d}-28" for m in range(1, 13)]
 rng = np.random.default_rng(4242)

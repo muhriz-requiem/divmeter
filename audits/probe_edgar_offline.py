@@ -24,11 +24,11 @@ try:
 except Exception:
     pass
 
-from chronofence.connectors import edgar as E  # noqa: E402
-from chronofence.connectors.base import HttpClient  # noqa: E402
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
-from chronofence.errors import RecordConflict  # noqa: E402
+from divmeter.connectors import edgar as E  # noqa: E402
+from divmeter.connectors.base import HttpClient  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
+from divmeter.errors import RecordConflict  # noqa: E402
 
 CACHE = ROOT / "audits" / "_cache"
 UTC = timezone.utc
@@ -138,7 +138,7 @@ note("--forms all returns every form incl. Form 4 / 144 / UPLOAD / CERT / CORRES
      f"{len(allr)} records, {len({r.kind for r in allr})} kinds")
 
 print("\n=== C. 'all' handling: CLI vs Python ===")
-py_src = pathlib.Path(ROOT / "chronofence" / "cli.py").read_text(encoding="utf-8")
+py_src = pathlib.Path(ROOT / "divmeter" / "cli.py").read_text(encoding="utf-8")
 check("CLI maps 'all' -> forms=() only when the WHOLE string is 'all'",
       'args.forms.strip().lower() in {"all", "*"}' in py_src)
 check("--forms '' (empty) collapses to forms=() == ALL forms",
@@ -321,7 +321,7 @@ check("cp1252 bytes decoded as utf-8 produce U+FFFD",
 note("HttpClient.get_text() ignores the Content-Type charset and the <meta charset> tag")
 
 print("\n=== J. HttpClient: allowlist / redirects / limits ===")
-ua = "Chronofence-audit/0.0 (audit; a@b.c)"
+ua = "Divmeter-audit/0.0 (audit; a@b.c)"
 try:
     HttpClient(ua, allowed_hosts=frozenset()).get("https://evil.example/x")
     note("allowed_hosts=frozenset() disables the allowlist entirely (fail-open)")
@@ -474,7 +474,7 @@ print("\n=== M. CLI (patched HttpClient, no network) ===")
 import contextlib
 import io as _io
 
-import chronofence.cli as cli
+import divmeter.cli as cli
 
 
 class CliFake(CachedClient):

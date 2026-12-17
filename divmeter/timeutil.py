@@ -2,7 +2,7 @@
 
 Rules
 -----
-* Every datetime inside Chronofence is timezone-aware and stored in UTC.
+* Every datetime inside Divmeter is timezone-aware and stored in UTC.
 * A naive ``datetime`` object is rejected: silently guessing a timezone is how
   look-ahead bugs get into a research pipeline.
 * A date-only string (``2025-03-31``) is interpreted as UTC midnight. A datetime

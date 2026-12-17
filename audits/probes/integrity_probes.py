@@ -14,16 +14,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from chronofence.audit import verify_run  # noqa: E402
-from chronofence.demo import CheatingModel  # noqa: E402
-from chronofence.evaluate import evaluate_run  # noqa: E402
-from chronofence.models import CallableModel  # noqa: E402
-from chronofence.prompt import DEFAULT_TEMPLATE, ContextBundle, build_prompt  # noqa: E402
-from chronofence.runner import Runner, cache_key_for  # noqa: E402
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
-from chronofence.timeutil import iso  # noqa: E402
-from chronofence.util import canonical_json, sha256_text  # noqa: E402
+from divmeter.audit import verify_run  # noqa: E402
+from divmeter.demo import CheatingModel  # noqa: E402
+from divmeter.evaluate import evaluate_run  # noqa: E402
+from divmeter.models import CallableModel  # noqa: E402
+from divmeter.prompt import DEFAULT_TEMPLATE, ContextBundle, build_prompt  # noqa: E402
+from divmeter.runner import Runner, cache_key_for  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
+from divmeter.timeutil import iso  # noqa: E402
+from divmeter.util import canonical_json, sha256_text  # noqa: E402
 
 UTC = timezone.utc
 DATES = [datetime(2025, m, 28, tzinfo=UTC) for m in (1, 2, 3)]
@@ -114,7 +114,7 @@ def tamper() -> None:
 
 def leaky_drift() -> None:
     section("C2 verify() mislabels an unchanged red-team (strict=False) run as dataset drift")
-    from chronofence.demo import build_demo_store
+    from divmeter.demo import build_demo_store
 
     store, dates, entities, outcomes = build_demo_store(":memory:", entities=5, dates=2)
     runner = Runner(store, CheatingModel(), question="q", parser=parser, strict=False)

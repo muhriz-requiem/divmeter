@@ -7,17 +7,17 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import chronofence.cli as cli
-from chronofence.audit import verify_run
-from chronofence.errors import RecordConflict
-from chronofence.evaluate import evaluate_run
-from chronofence.leakage import scan_text_for_future_dates
-from chronofence.models import CallableModel
-from chronofence.prompt import ContextBundle
-from chronofence.runner import Runner
-from chronofence.schema import SourceRecord, forecast_hash_for
-from chronofence.store import Store
-from chronofence.timeutil import iso
+import divmeter.cli as cli
+from divmeter.audit import verify_run
+from divmeter.errors import RecordConflict
+from divmeter.evaluate import evaluate_run
+from divmeter.leakage import scan_text_for_future_dates
+from divmeter.models import CallableModel
+from divmeter.prompt import ContextBundle
+from divmeter.runner import Runner
+from divmeter.schema import SourceRecord, forecast_hash_for
+from divmeter.store import Store
+from divmeter.timeutil import iso
 
 UTC = timezone.utc
 AS_OF = datetime(2025, 1, 31, tzinfo=UTC)
@@ -107,7 +107,7 @@ def test_forecast_body_is_immutable() -> None:
     store.add_source(_record("A-jan", entity="A"))
     _, result = _run(store)
     decision_id = store.decisions_for_run(result.run_id)[0].decision_id
-    from chronofence.schema import ForecastRecord
+    from divmeter.schema import ForecastRecord
 
     with pytest.raises(RecordConflict):
         store.save_forecast(

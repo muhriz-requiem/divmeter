@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import csv
 
-import chronofence.cli as cli
-from chronofence.cli import main
-from chronofence.store import Store
+import divmeter.cli as cli
+from divmeter.cli import main
+from divmeter.store import Store
 
 
 class FakeFredClient:

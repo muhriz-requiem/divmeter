@@ -4,7 +4,7 @@ include CHANGELOG.md
 include CITATION.cff
 include CONTRIBUTING.md
 include PORTFOLIO.md
-recursive-include chronofence py.typed
+recursive-include divmeter py.typed
 recursive-include docs *.md
 recursive-include audits *.md
 recursive-include audits/literature *.py *.csv *.svg

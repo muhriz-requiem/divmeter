@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 class Store:
     """A single-file point-in-time database."""
 
-    def __init__(self, path: str | Path = "chronofence.sqlite3") -> None:
+    def __init__(self, path: str | Path = "divmeter.sqlite3") -> None:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)

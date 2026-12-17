@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from chronofence.demo import build_demo_store, run_demo
+from divmeter.demo import build_demo_store, run_demo
 
 
 def test_demo_refuses_to_overwrite_a_real_file(tmp_path) -> None:
@@ -42,8 +42,8 @@ def test_demo_refuses_non_sqlite_even_with_force(tmp_path) -> None:
 
 
 def test_demo_refuses_research_store_even_with_force(tmp_path) -> None:
-    from chronofence import SourceRecord, Store
-    from chronofence.timeutil import parse_datetime
+    from divmeter import SourceRecord, Store
+    from divmeter.timeutil import parse_datetime
 
     path = tmp_path / "research.sqlite3"
     store = Store(path)

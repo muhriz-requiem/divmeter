@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
 
 WORK = Path(tempfile.mkdtemp(prefix="cf-cli-"))
 UTC = timezone.utc
@@ -25,7 +25,7 @@ UTC = timezone.utc
 
 def sh(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-m", "chronofence", *args],
+        [sys.executable, "-m", "divmeter", *args],
         cwd=ROOT, capture_output=True, text=True, timeout=600,
     )
 
@@ -127,7 +127,7 @@ def cli_edges() -> None:
           [ln for ln in proc.stdout.splitlines() if "Verdict" in ln])
 
     section("D10 a failed ingest leaves an unclosed Store (Windows file lock)")
-    from chronofence.cli import main as cli_main
+    from divmeter.cli import main as cli_main
 
     leak_db = WORK / "leak.sqlite3"
     rc = cli_main(["ingest", "--db", str(leak_db), "--csv", str(WORK / "nope.csv")])

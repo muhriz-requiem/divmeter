@@ -14,9 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _server import ScriptedServer, send_raw, trust_local_cert  # noqa: E402
 
-from chronofence.connectors.base import HttpClient  # noqa: E402
-from chronofence.connectors.edgar import EdgarConnector  # noqa: E402
-from chronofence.connectors.gdelt import GdeltConnector  # noqa: E402
+from divmeter.connectors.base import HttpClient  # noqa: E402
+from divmeter.connectors.edgar import EdgarConnector  # noqa: E402
+from divmeter.connectors.gdelt import GdeltConnector  # noqa: E402
 
 
 def section(name: str) -> None:
@@ -25,7 +25,7 @@ def section(name: str) -> None:
 
 def redirect_after_the_fact() -> None:
     section("G1 redirects are validated before they are followed (fixed during the audit)")
-    from chronofence.connectors.base import _AllowlistRedirectHandler, _validate_url
+    from divmeter.connectors.base import _AllowlistRedirectHandler, _validate_url
 
     handler = _AllowlistRedirectHandler(frozenset({"data.sec.gov"}))
     try:
@@ -155,9 +155,9 @@ def header_injection() -> None:
 
 def reingest_conflict() -> None:
     section("G7 a changed article/document re-ingests as a conflict, failing the whole batch")
-    from chronofence.schema import SourceRecord
-    from chronofence.store import Store
-    from chronofence.timeutil import parse_datetime
+    from divmeter.schema import SourceRecord
+    from divmeter.store import Store
+    from divmeter.timeutil import parse_datetime
 
     class FakeClient:
         def __init__(self, seen: str, title: str):

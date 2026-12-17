@@ -4,13 +4,13 @@ from datetime import datetime, timezone
 
 import pytest
 
-from chronofence.connectors.edgar import (
+from divmeter.connectors.edgar import (
     EdgarConnector,
     _RECENT_KEYS,
     html_to_text,
     normalize_cik,
 )
-from chronofence.connectors.base import (
+from divmeter.connectors.base import (
     HttpClient,
     _AllowlistRedirectHandler,
     _decode_text,
@@ -291,7 +291,7 @@ def test_metadata_and_text_versions_coexist() -> None:
     assert metadata[0].version == 1
     assert text[0].version == 2
 
-    from chronofence.store import Store
+    from divmeter.store import Store
 
     store = Store(":memory:")
     store.add_sources(metadata)
@@ -395,14 +395,14 @@ def test_redirect_handler_rejects_off_allowlist() -> None:
 
 def test_http_client_rejects_missing_contact_and_bad_urls() -> None:
     with pytest.raises(ValueError):
-        HttpClient("Chronofence")
-    client = HttpClient("Chronofence/0.1 (research; test@example.com)")
+        HttpClient("Divmeter")
+    client = HttpClient("Divmeter/0.2 (research; test@example.com)")
     with pytest.raises(ValueError):
         client.get("http://data.sec.gov/submissions/CIK0000320193.json")
     with pytest.raises(ValueError):
         client.get("https://example.com/data.json")
     with pytest.raises(ValueError):
         HttpClient(
-            "Chronofence/0.1 (research; test@example.com)",
+            "Divmeter/0.2 (research; test@example.com)",
             allowed_hosts=frozenset(),
         ).get("https://data.sec.gov/submissions/CIK0000320193.json")

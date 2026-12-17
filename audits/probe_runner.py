@@ -7,14 +7,14 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-from chronofence.audit import verify_run
-from chronofence.leakage import cutoff_contrast
-from chronofence.models import CallableModel
-from chronofence.prompt import PromptTemplate
-from chronofence.runner import Runner
-from chronofence.schema import SourceRecord
-from chronofence.store import Store
-from chronofence.timeutil import iso
+from divmeter.audit import verify_run
+from divmeter.leakage import cutoff_contrast
+from divmeter.models import CallableModel
+from divmeter.prompt import PromptTemplate
+from divmeter.runner import Runner
+from divmeter.schema import SourceRecord
+from divmeter.store import Store
+from divmeter.timeutil import iso
 
 UTC = timezone.utc
 FAILS: list[str] = []

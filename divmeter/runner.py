@@ -68,7 +68,7 @@ def cache_key_for(
                 "as_of": iso(as_of),
                 "entity": entity,
                 "params": dict(params),
-                "chronofence_version": __version__,
+                "divmeter_version": __version__,
             }
         )
     )
@@ -168,7 +168,7 @@ class Runner:
             "model": self.model.id,
             "model_version": self.model_version,
             "model_fingerprint": self.model_fingerprint,
-            "chronofence_version": __version__,
+            "divmeter_version": __version__,
             "strict": self.strict,
             "cache": self.cache,
             "params": self.params,
@@ -198,7 +198,7 @@ class Runner:
                 "version": self.model_version,
             },
             "model_fingerprint": self.model_fingerprint,
-            "chronofence_version": __version__,
+            "divmeter_version": __version__,
             "strict": self.strict,
             "cache": self.cache,
             "params": self.params,
@@ -495,7 +495,7 @@ class Runner:
         except Exception as exc:
             counts["errors"] = sum(1 for f in findings if f.severity == ERROR)
             failed_manifest = {
-                "chronofence_version": __version__,
+                "divmeter_version": __version__,
                 "config": config,
                 "started_at": iso(started),
                 "finished_at": iso(utcnow()),
@@ -545,7 +545,7 @@ class Runner:
         counts["errors"] = sum(1 for f in findings if f.severity == ERROR)
         leakage = leakage_report(findings)
         manifest = {
-            "chronofence_version": __version__,
+            "divmeter_version": __version__,
             "config": config,
             "started_at": iso(started),
             "finished_at": iso(utcnow()),

@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from chronofence.store import Store  # noqa: E402
+from divmeter.store import Store  # noqa: E402
 
 WORK = Path(tempfile.mkdtemp(prefix="cf-input-"))
 UTC = timezone.utc
@@ -26,7 +26,7 @@ UTC = timezone.utc
 
 def sh(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-m", "chronofence", *args],
+        [sys.executable, "-m", "divmeter", *args],
         cwd=ROOT, capture_output=True, text=True, timeout=600,
     )
 
@@ -105,7 +105,7 @@ def sqli() -> None:
     print("\n--- B10 SQL injection attempts are parameterized")
     store = Store(":memory:")
     as_of = datetime(2025, 1, 31, tzinfo=UTC)
-    from chronofence.schema import SourceRecord
+    from divmeter.schema import SourceRecord
     store.add_source(SourceRecord(
         logical_id="A", source="s", kind="news",
         event_time=as_of, published_at=as_of, text="x", payload={"entity": "A"},
@@ -140,7 +140,7 @@ def huge() -> None:
     tracemalloc.start()
     started = time.perf_counter()
     proc = subprocess.run(
-        [sys.executable, "-m", "chronofence", "ingest", "--db", str(db), "--csv", str(path)],
+        [sys.executable, "-m", "divmeter", "ingest", "--db", str(db), "--csv", str(path)],
         cwd=ROOT, capture_output=True, text=True, timeout=900,
     )
     elapsed = time.perf_counter() - started

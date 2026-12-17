@@ -1,4 +1,4 @@
-"""Chronofence — a temporal fence for AI research.
+"""Divmeter — a temporal fence for AI research.
 
 The library has four jobs:
 
@@ -17,10 +17,10 @@ The public API is intentionally small. Start with :class:`Store`.
 
 from __future__ import annotations
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 from .errors import (
-    ChronofenceError,
+    DivmeterError,
     RecordConflict,
     SchemaError,
     TemporalLeakError,
@@ -30,7 +30,7 @@ from .store import Store
 from .timeutil import iso, parse_datetime, utcnow
 
 __all__ = [
-    "ChronofenceError",
+    "DivmeterError",
     "DecisionRecord",
     "ForecastRecord",
     "RecordConflict",

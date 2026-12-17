@@ -11,9 +11,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from chronofence.leakage import audit_context, leakage_report  # noqa: E402
-from chronofence.schema import SourceRecord  # noqa: E402
-from chronofence.store import Store  # noqa: E402
+from divmeter.leakage import audit_context, leakage_report  # noqa: E402
+from divmeter.schema import SourceRecord  # noqa: E402
+from divmeter.store import Store  # noqa: E402
 
 UTC = timezone.utc
 AS_OF = datetime(2025, 7, 1, tzinfo=UTC)

@@ -17,7 +17,7 @@ OUT = HERE / "statistics-results.txt"
 PKG = HERE / "snapshot" / "pkg"
 PROBES = sorted(HERE.glob("probe_0[1-9]_*.py"))
 
-snapshot = PKG / "chronofence" / "evaluate.py"
+snapshot = PKG / "divmeter" / "evaluate.py"
 digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
 chunks: list[str] = [
     "Statistics audit probes, pinned to the snapshot package at\n"

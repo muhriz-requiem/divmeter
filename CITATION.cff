@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use Chronofence in research, cite it."
-title: "Chronofence: point-in-time data, leakage audits, and reproducible evaluation for AI forecasting"
-version: 0.1.2
-date-released: 2026-12-14
+message: "If you use Divmeter in research, cite it."
+title: "Divmeter: point-in-time data, leakage audits, and reproducible evaluation for AI forecasting"
+version: 0.2.0
+date-released: 2026-12-16
 license: MIT
 authors:
   - family-names: Harith

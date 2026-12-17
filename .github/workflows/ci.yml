@@ -21,4 +21,4 @@ jobs:
       - name: Test
         run: pytest -q
       - name: Demo
-        run: python -m chronofence demo --db /tmp/demo.sqlite3 --quiet
+        run: python -m divmeter demo --db /tmp/demo.sqlite3 --quiet
