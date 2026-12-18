@@ -37,7 +37,7 @@ The demo is a deliberate tautology: 480 synthetic records, six dates, four arms 
 
 The cheater reads a `realized=` value published only after the decision. Fenced, it scores like the honest model; unfenced, it scores a perfect IC and the auditor blocks it with 247 errors: 240 future-publication findings plus contamination flags.
 
-`pytest` reports 172 passing tests at this revision; CI runs the same suite on Python 3.10-3.12, including temporal, EDGAR, FRED, security, statistics, integrity, tooling-independence, literature-score, docs-link, and replication-manifest regressions. The core has no dependencies.
+`pytest` reports 176 passing tests at this revision; CI runs the same suite on Python 3.10-3.12, including temporal, EDGAR, FRED, security, statistics, integrity, external-panel, tooling-independence, literature-score, docs-link, and replication-manifest regressions. The core has no dependencies.
 
 Five core audits live in [`audits/README.md`](audits/README.md): temporal, product, EDGAR, estimator, and security. Separate agents ran them against pinned source copies; they are evidence about the source, not source. They found defects - a revision rule that resurrected superseded records, a redirect allowlist checked after the request - with fixes beside the probes. The EDGAR audit made five live SEC requests (~3.7 MB) and ran 70+ offline checks.
 
@@ -67,7 +67,7 @@ The estimator comes from the LLM analyst overlay materials (self-audit 10/14, bo
 ## Five claims a reviewer should check
 
 1. **The fence is enforced by the store.** A record published after `as_of` is absent from the snapshot and present in the excluded evidence.
-2. **The leaky arm is blocked.** `python -m divmeter demo` prints +1.000 IC, 247 errors, and a temporal-leakage verdict on the fourth row.
+2. **The leaky arm is blocked.** `python -m divmeter demo` prints +1.000 IC, 247 errors, and a temporal-leakage verdict on the third data row.
 3. **Revisions do not overwrite.** A snapshot before the second publication returns version 1, and an expired revision does not resurrect it.
 4. **`verify` is reproducibility, not truth.** It rebuilds prompts and hashes and detects drift; it does not certify the data, and the manifest is unsigned.
 5. **The limits are visible.** The README and leakage doc say the tool cannot validate vendor timestamps or remove pretraining knowledge, and caveats sit beside the score.

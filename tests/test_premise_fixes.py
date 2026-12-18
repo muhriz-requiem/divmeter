@@ -378,6 +378,61 @@ class _SameUrlClient:
         }
 
 
+def test_forecast_metadata_refresh_keeps_verification() -> None:
+    store = Store(":memory:")
+    store.add_source(_record("A", payload={"entity": "A"}))
+    _, result = _run(store)
+    decision_id = store.decisions_for_run(result.run_id)[0].decision_id
+    joined = store.joined(result.run_id)[0]
+    before_hash = store.stored_manifest_hash(result.run_id)
+    assert verify_run(store, result.run_id)["passed"] is True
+
+    from divmeter.schema import ForecastRecord
+
+    refreshed = store.save_forecast(
+        ForecastRecord(
+            decision_id=decision_id,
+            kind=joined["forecast_kind"],
+            value=joined["forecast_value"],
+            horizon_end=(
+                parse_datetime(joined["horizon_end"], "horizon_end")
+                if joined["horizon_end"]
+                else None
+            ),
+            meta={"refreshed": True},
+        )
+    )
+    assert refreshed.meta == {"refreshed": True}
+    assert store.joined(result.run_id)[0]["forecast_meta_json"] == '{"refreshed":true}'
+    report = verify_run(store, result.run_id)
+    assert report["passed"] is True, report
+    assert store.stored_manifest_hash(result.run_id) != before_hash
+
+
+def test_run_config_tamper_is_detected() -> None:
+    store = Store(":memory:")
+    store.add_source(_record("A", payload={"entity": "A"}))
+    _, result = _run(store)
+    assert verify_run(store, result.run_id)["passed"] is True
+    row = store._conn.execute(
+        "SELECT config_json FROM runs WHERE run_id = ?", (result.run_id,)
+    ).fetchone()
+    config = json.loads(row["config_json"])
+    config["question"] = "tampered"
+    config["entities"] = ["OTHER"]
+    store._conn.execute(
+        "UPDATE runs SET config_json = ? WHERE run_id = ?",
+        (json.dumps(config), result.run_id),
+    )
+    store._conn.commit()
+    report = verify_run(store, result.run_id)
+    assert report["passed"] is False
+    assert any(
+        "runs.config" in item.get("reason", "")
+        for item in report["manifest_mismatches"]
+    )
+
+
 def test_gdelt_same_url_across_queries_is_one_record() -> None:
     store = Store(":memory:")
     connector = GdeltConnector(_SameUrlClient())

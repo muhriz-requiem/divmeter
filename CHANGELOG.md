@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 — 2026-12-18
+
+Integrity and external-panel follow-up from the 2026-12-18 evaluation.
+
+- External panels: new `divmeter.evaluate.evaluate_panel(rows, ...)` scores an archived or third-party forecast panel (for example a paper's decision-audit CSV) with the same per-date rank IC, within-date and entity-block permutation nulls, MDES, power table, and entity-block verdict/fallback as `evaluate_run`. It is a statistical audit only (`verification_passed=None`) and does not verify prompts or snapshots.
+- Forecast metadata: re-saving an existing forecast with refreshed metadata now updates the owning run's manifest ledger and `manifest_hash` in the same transaction, returns the refreshed metadata, and keeps `verify` passing. Previously a documented metadata-only refresh made the run `unverified` with a ledger mismatch.
+- Verification: `verify_run` now reports a manifest mismatch when the stored `runs.config` column differs from `manifest["config"]` (for example a tampered `question` or `entities` field).
+- Packaging: `MANIFEST.in` now includes the `research/` pilots (`*.md`, `*.py`, `*.csv`, `*.json`) in the source distribution.
+- Docs: added [`docs/USE-CASES.md`](docs/USE-CASES.md) with worked recipes for the four README use cases; corrected the demo table count (7 user tables plus SQLite's internal `sqlite_sequence`) and the demo-row wording in `PORTFOLIO.md`.
+- Tests: 176 tests; no runtime dependencies added.
+
 ## 0.2.0 — 2026-12-16
 
 Rename release; no behavior changes from 0.1.2.

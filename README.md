@@ -45,10 +45,10 @@ python -m divmeter demo --db demo.sqlite3 --force
 python -m divmeter verify --db demo.sqlite3 --run-id demo-honest
 ```
 
-A wheel and source distribution are built in `dist/`. A clean-venv install was verified on 2026-12-16: `divmeter --version` returns `0.2.0`, and the installed demo writes 8 tables (including `outcome_events`), 480 sources, 4 runs, 960 decisions, and 960 outcomes with exit 0.
+A wheel and source distribution are built in `dist/`. A clean-venv install was verified on 2026-12-18: `divmeter --version` returns `0.2.1`, and the installed demo writes 7 user tables (including `outcome_events` and `audit_log`; SQLite adds its internal `sqlite_sequence`), 480 sources, 4 runs, 960 decisions, and 960 outcomes with exit 0.
 
 ```powershell
-pip install dist/divmeter-0.2.0-py3-none-any.whl
+pip install dist/divmeter-0.2.1-py3-none-any.whl
 ```
 
 The demo is deliberately a tautology: each date's outcomes are a permutation of its signals, so the honest IC is zero by construction and the cheater's is one. It proves the fence, not the data. A fiscal-date join, where `published_at` is asserted as the event date, can still pass. The demo builds 480 synthetic records and runs four arms:
@@ -107,6 +107,8 @@ result = runner.run(
 )
 print(result.run_id, result.decisions, result.passed_leakage)
 ```
+
+To score an already-produced decision panel that was not run through `Runner` — a paper's released CSV, a benchmark replication — call `divmeter.evaluate.evaluate_panel(rows, date_key=..., score_key=..., outcome_key=..., entity_key=...)`. It returns the same per-date rank IC, permutation nulls, power block, and verdict as `evaluate_run`, but `verification_passed` is `None`: it is a statistical audit with no stored-prompt or snapshot provenance. Worked recipes are in [`docs/USE-CASES.md`](docs/USE-CASES.md).
 
 `Runner` defaults to `strict=True`. There is no accidental path from a future record into a prompt. `strict=False` exists for red-team tests, and it marks the run as contaminated.
 
@@ -210,6 +212,8 @@ The connector requests the vintage current at `--as-of` (`realtime_start = realt
 - **Frontier and thin-coverage markets.** Tag records by coverage and test whether incremental IC rises where human coverage is scarce. *Needs a coverage tag and a stratification helper.*
 - **Benchmark auditing.** Rebuild a published result with the fence on and report which numbers survive. *Boundary audits and one Stage 4 statistic replication are shipped ([synthesis](audits/literature/SYNTHESIS.md); [workflow](docs/LITERATURE-WORKFLOW.md)); end-to-end context rebuilds remain a roadmap item.*
 
+Worked recipes, code snippets, and honest limits for each case are in [`docs/USE-CASES.md`](docs/USE-CASES.md).
+
 ## Why rank IC, not accuracy
 
 For a cross-sectional forecast, accuracy hides the question. A model can be right on average and useless in the cross-section, or wrong on average and useful. Divmeter reports:
@@ -255,7 +259,7 @@ Runs are not append-only: a same-config rerun updates the manifest. Use a distin
 
 ## Status
 
-- 172 tests passing, including the temporal-, EDGAR-, FRED-, security-, statistics-, integrity-, hardening-, premise-fix-, tooling-independence, literature-score, docs-link, and replication-manifest regressions.
+- 176 tests passing, including the temporal-, EDGAR-, FRED-, security-, statistics-, integrity-, hardening-, premise-fix-, external-panel-, tooling-independence, literature-score, docs-link, and replication-manifest regressions.
 - Separate agent audits (not human peer review) and their fix status live in [`audits/README.md`](audits/README.md).
 - A synthetic leakage-inflation calibration pilot (2026-12-15) is in [`research/leakage-inflation/`](research/leakage-inflation/README.md): asserted-timestamp leaks can inflate IC and pass `verify`, `strict=False` future records are invalidated, and zero-horizon same-instant outcomes are not flagged as overlaps; a 2026-12-16 extension adds a blended-agent curve and an outcome-selected leak-coverage curve.
 - A live FRED/ALFRED vintage-discipline pilot (2026-12-16) is in [`research/fred-vintage/`](research/fred-vintage/README.md): explicit vintages give a clean release-day boundary and match release-calendar dates at date level, while a mis-stamped latest join exposes unreleased periods with zero audit errors.

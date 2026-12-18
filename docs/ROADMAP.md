@@ -1,6 +1,9 @@
 # Roadmap
 
-> Status 2026-12-16: 0.2.0 renames the project from Chronofence to Divmeter
+> Status 2026-12-18: 0.2.1 adds `evaluate_panel` for external decision
+> panels, refreshes the run ledger on forecast-metadata updates, binds the
+> stored run config to verification, and packages `research/` in the sdist.
+> 0.2.0 (2026-12-16) renamed the project from Chronofence to Divmeter
 > with no behavior changes. 0.1.2 fixed the premise-challenge defects. v0.4 and
 > v1.0 are **frozen** until external users, a human audit pass, signed/timestamped
 > manifests, and demand evidence exist; new connectors and literature pilots
@@ -19,7 +22,7 @@
 - [x] `verify` with prompt/context hashes and backfill drift.
 - [x] CLI: `init`, `ingest`, `edgar`, `gdelt`, `demo`, `runs`, `score`, `verify`, `audit`, `manifest`.
 - [x] End-to-end demo: honest, fenced cheater, leaky cheater, random.
-- [x] 172 tests, including the temporal-, EDGAR-, security-, statistics-, integrity-, hardening-, premise-fix-, tooling-independence, FRED, literature-score, docs-link, and replication-manifest regressions.
+- [x] 172 tests at the 0.2.0 rename; **176 tests** at 0.2.1, including the temporal-, EDGAR-, security-, statistics-, integrity-, hardening-, premise-fix-, external-panel-, tooling-independence, FRED, literature-score, docs-link, and replication-manifest regressions.
 - [x] 0.1.2 reliability: verification covers outcome anchors/manifest hash/snapshot coverage, entity scoping is consistent on connector payloads, EDGAR Eastern-assumed acceptance/fallback docs match code, GDELT multi-query dedupe, parser/cache identity, outcome-horizon checks, and frozen roadmap layers.
 - [x] README, architecture, leakage taxonomy, product thesis.
 

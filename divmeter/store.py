@@ -551,7 +551,9 @@ class Store:
         The forecast body (``kind``, ``value``, ``horizon_end``) is immutable:
         saving a different body for an existing decision raises
         :class:`RecordConflict`. Re-saving the same body preserves any outcome
-        and resolution time already recorded; only metadata may be refreshed.
+        and resolution time already recorded; only metadata may be refreshed,
+        and the owning run's manifest ledger is updated in the same
+        transaction so verification remains true.
         """
         forecast_id = stable_id(forecast.decision_id, forecast.kind)
         with self._transaction():
@@ -591,6 +593,7 @@ class Store:
                         forecast.decision_id,
                     ),
                 )
+                self._refresh_run_ledger(forecast.decision_id)
                 resolved_at = (
                     parse_datetime(existing["resolved_at"], "resolved_at")
                     if existing["resolved_at"]
@@ -603,7 +606,7 @@ class Store:
                     horizon_end=existing_horizon,
                     outcome=existing["outcome"],
                     resolved_at=resolved_at,
-                    meta=json.loads(existing["meta_json"]) if existing["meta_json"] else {},
+                    meta=dict(forecast.meta),
                     forecast_hash=existing_hash,
                 )
             self._conn.execute(
@@ -749,6 +752,37 @@ class Store:
         if not isinstance(manifest, dict):
             manifest = {}
         manifest["outcomes"] = self.outcome_anchor(run_id)
+        manifest_json = canonical_json(manifest)
+        self._conn.execute(
+            "UPDATE runs SET manifest_json = ?, manifest_hash = ? WHERE run_id = ?",
+            (manifest_json, sha256_text(manifest_json), run_id),
+        )
+
+    def _refresh_run_ledger(self, decision_id: str) -> None:
+        """Recompute a run's ledger hash after a metadata-only change.
+
+        ``run_ledger_entries`` includes forecast metadata. Refreshing metadata
+        on an existing forecast therefore changes the ledger; update the owning
+        run's manifest in the same transaction so ``verify`` still passes.
+        """
+        decision = self._conn.execute(
+            "SELECT run_id FROM decisions WHERE decision_id = ?", (decision_id,)
+        ).fetchone()
+        if decision is None:
+            return
+        run_id = decision["run_id"]
+        run_row = self._conn.execute(
+            "SELECT manifest_json FROM runs WHERE run_id = ?", (run_id,)
+        ).fetchone()
+        if run_row is None:
+            return
+        try:
+            manifest = json.loads(run_row["manifest_json"] or "{}")
+        except Exception:
+            manifest = {}
+        if not isinstance(manifest, dict) or not manifest:
+            return
+        manifest["ledger"] = self.run_ledger_hash(run_id)
         manifest_json = canonical_json(manifest)
         self._conn.execute(
             "UPDATE runs SET manifest_json = ?, manifest_hash = ? WHERE run_id = ?",

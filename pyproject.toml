@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "divmeter"
-version = "0.2.0"
+version = "0.2.1"
 description = "Point-in-time data, leakage audits, and reproducible evaluation for AI forecasting."
 readme = "README.md"
 requires-python = ">=3.10"

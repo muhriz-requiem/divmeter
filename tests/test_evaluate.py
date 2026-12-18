@@ -9,6 +9,7 @@ import pytest
 from divmeter.evaluate import (
     ICPoint,
     brier,
+    evaluate_panel,
     log_loss,
     mdes,
     permutation_test,
@@ -16,6 +17,69 @@ from divmeter.evaluate import (
     spearman,
     summarize_ic,
 )
+
+
+def test_evaluate_panel_scores_external_rows_without_a_run() -> None:
+    rows = []
+    for date in ("2025-01-31", "2025-02-28", "2025-03-31", "2025-04-30"):
+        for i in range(8):
+            rows.append(
+                {
+                    "when": date,
+                    "name": f"E{i}",
+                    "score": float(i),
+                    "ret": float(i),
+                }
+            )
+    report = evaluate_panel(
+        rows,
+        date_key="when",
+        score_key="score",
+        outcome_key="ret",
+        entity_key="name",
+        n_permutations=200,
+        power_draws=50,
+    )
+    assert report["panel"] is True
+    assert report["ic"]["dates"] == 4
+    assert report["ic"]["mean"] == pytest.approx(1.0)
+    assert report["entity_block_usable"] is True
+    assert report["verification_passed"] is None
+    assert report["keys"] == {
+        "date": "when",
+        "score": "score",
+        "outcome": "ret",
+        "entity": "name",
+    }
+    # A constant per-date IC has zero between-date variance: degenerate, not certainty.
+    assert report["verdict"].startswith("degenerate")
+
+
+def test_evaluate_panel_reports_null_and_power_table() -> None:
+    rows = []
+    rng = random.Random(5)
+    for d in range(1, 5):
+        for i in range(10):
+            rows.append(
+                {
+                    "when": f"2025-0{d}-28",
+                    "name": f"E{i}",
+                    "score": float(i),
+                    "ret": rng.gauss(0.0, 1.0),
+                }
+            )
+    report = evaluate_panel(
+        rows,
+        date_key="when",
+        score_key="score",
+        outcome_key="ret",
+        entity_key="name",
+        n_permutations=200,
+        power_draws=100,
+    )
+    assert report["verdict"].startswith("null:")
+    assert report["power"]["table"]
+    assert report["leakage"] == {}
 
 
 def test_spearman_perfect_and_reversed() -> None:

@@ -291,6 +291,13 @@ def verify_run(store: Store, run_id: str) -> dict[str, Any]:
                 "actual": actual_manifest_hash,
             }
         )
+    manifest_config = manifest.get("config")
+    if manifest_config is not None and canonical_json(
+        dict(manifest_config)
+    ) != canonical_json(dict(run.config or {})):
+        manifest_mismatches.append(
+            {"reason": "runs.config does not match the manifest config"}
+        )
 
     manifest_outcomes = manifest.get("outcomes")
     actual_outcomes = store.outcome_anchor(run_id)

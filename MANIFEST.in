@@ -10,3 +10,4 @@ recursive-include audits *.md
 recursive-include audits/literature *.py *.csv *.svg
 recursive-include examples *.py *.csv *.md
 recursive-include tests *.py
+recursive-include research *.md *.py *.csv *.json

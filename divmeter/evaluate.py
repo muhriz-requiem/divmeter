@@ -669,27 +669,14 @@ def _finite_number(value: Any) -> bool:
         return False
 
 
-def evaluate_run(
-    store: Any,
-    run_id: str,
+def _power_block(
+    summary: Mapping[str, Any],
     *,
-    n_permutations: int = 2000,
-    seed: int = 0,
-    power_draws: int = 500,
-    cutoff: datetime | str | None = None,
-    design_sd: float | None = None,
+    design_sd: float | None,
+    power_draws: int,
+    seed: int,
 ) -> dict[str, Any]:
-    """Summarize one run: IC, permutation null, power, and leakage findings."""
-    run = store.get_run(run_id)
-    rows = store.joined(run_id)
-    points = rank_ic_by_date(rows)
-    summary = summarize_ic(points)
-    perm = permutation_test(
-        rows, block="date", n_permutations=n_permutations, seed=seed
-    )
-    perm_entity = permutation_test(
-        rows, block="entity", n_permutations=n_permutations, seed=seed
-    )
+    """MDES and power table shared by stored-run and external-panel scoring."""
     n_dates = summary["dates"]
     sd = summary["sd"]
     if design_sd is not None and design_sd <= 0:
@@ -712,6 +699,160 @@ def evaluate_run(
         power_table(n_dates, sd_used, draws=power_draws, seed=seed)
         if math.isfinite(sd_used) and sd_used > 0
         else []
+    )
+    return {
+        "n_dates": n_dates,
+        "sd_between_dates": sd,
+        "sd_used": sd_used,
+        "design_sd": design_sd,
+        "mdes_note": mdes_note,
+        "mdes_80": (
+            mdes(n_dates, sd_used)
+            if n_dates >= 3 and math.isfinite(sd_used) and sd_used > 0
+            else float("nan")
+        ),
+        "table": table,
+    }
+
+
+def evaluate_panel(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    date_key: str = "as_of",
+    score_key: str = "forecast_value",
+    outcome_key: str = "outcome",
+    entity_key: str = "entity",
+    min_n: int = 5,
+    n_permutations: int = 2000,
+    seed: int = 0,
+    power_draws: int = 500,
+    cutoff: datetime | str | None = None,
+    design_sd: float | None = None,
+    leakage: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Score an externally produced forecast panel without a stored run.
+
+    Use this for a released decision panel or benchmark replication whose
+    rows were not executed through :class:`divmeter.runner.Runner`: for
+    example a paper's decision audit CSV with ``date``, ``ticker``, ``score``
+    and ``outcome`` columns. The estimation is identical to
+    :func:`evaluate_run` (per-date rank IC, within-date and entity-block
+    permutation nulls, deterministic power table, entity-block verdict with
+    iid fallback).
+
+    This is a statistical audit only. No prompts, contexts, snapshots, or
+    stored responses are verified, so ``verification_passed`` is ``None``;
+    timestamps in the rows are assertions, exactly as CSV ingest is. For the
+    full provenance path, run the model through ``Runner`` and use
+    :func:`evaluate_run`.
+    """
+    points = rank_ic_by_date(
+        rows,
+        date_key=date_key,
+        score_key=score_key,
+        outcome_key=outcome_key,
+        min_n=min_n,
+    )
+    summary = summarize_ic(points)
+    perm = permutation_test(
+        rows,
+        date_key=date_key,
+        score_key=score_key,
+        outcome_key=outcome_key,
+        entity_key=entity_key,
+        block="date",
+        min_n=min_n,
+        n_permutations=n_permutations,
+        seed=seed,
+    )
+    perm_entity = permutation_test(
+        rows,
+        date_key=date_key,
+        score_key=score_key,
+        outcome_key=outcome_key,
+        entity_key=entity_key,
+        block="entity",
+        min_n=min_n,
+        n_permutations=n_permutations,
+        seed=seed,
+    )
+    power = _power_block(
+        summary,
+        design_sd=design_sd,
+        power_draws=power_draws,
+        seed=seed,
+    )
+    leakage_report = dict(leakage or {})
+    entity_block_usable = bool(perm_entity.get("usable"))
+    verdict_perm = perm_entity if entity_block_usable else perm
+    verdict = _verdict(summary, verdict_perm, leakage_report)
+    pretraining: dict[str, Any] | None = None
+    if cutoff is not None:
+        from .leakage import cutoff_contrast
+
+        pretraining = cutoff_contrast(
+            rows,
+            parse_datetime(cutoff, "cutoff"),
+            date_key=date_key,
+            score_key=score_key,
+            outcome_key=outcome_key,
+            min_n=min_n,
+        )
+    return {
+        "panel": True,
+        "rows": len(rows),
+        "ic_rows": summary["decisions"],
+        "finite_rows": sum(
+            1
+            for row in rows
+            if _finite_number(row.get(score_key))
+            and _finite_number(row.get(outcome_key))
+        ),
+        "ic": summary,
+        "permutation": perm,
+        "permutation_entity": perm_entity,
+        "entity_block_usable": entity_block_usable,
+        "entity_block_reason": perm_entity.get("reason"),
+        "power": power,
+        "leakage": leakage_report,
+        "pretraining": pretraining,
+        "verification_passed": None,
+        "verdict": verdict,
+        "keys": {
+            "date": date_key,
+            "score": score_key,
+            "outcome": outcome_key,
+            "entity": entity_key,
+        },
+    }
+
+
+def evaluate_run(
+    store: Any,
+    run_id: str,
+    *,
+    n_permutations: int = 2000,
+    seed: int = 0,
+    power_draws: int = 500,
+    cutoff: datetime | str | None = None,
+    design_sd: float | None = None,
+) -> dict[str, Any]:
+    """Summarize one run: IC, permutation null, power, and leakage findings."""
+    run = store.get_run(run_id)
+    rows = store.joined(run_id)
+    points = rank_ic_by_date(rows)
+    summary = summarize_ic(points)
+    perm = permutation_test(
+        rows, block="date", n_permutations=n_permutations, seed=seed
+    )
+    perm_entity = permutation_test(
+        rows, block="entity", n_permutations=n_permutations, seed=seed
+    )
+    power = _power_block(
+        summary,
+        design_sd=design_sd,
+        power_draws=power_draws,
+        seed=seed,
     )
     outcome_timing: list[str] = []
     horizon_overlaps: list[str] = []
@@ -782,19 +923,7 @@ def evaluate_run(
         "permutation_entity": perm_entity,
         "entity_block_usable": entity_block_usable,
         "entity_block_reason": perm_entity.get("reason"),
-        "power": {
-            "n_dates": n_dates,
-            "sd_between_dates": sd,
-            "sd_used": sd_used,
-            "design_sd": design_sd,
-            "mdes_note": mdes_note,
-            "mdes_80": (
-                mdes(n_dates, sd_used)
-                if n_dates >= 3 and math.isfinite(sd_used) and sd_used > 0
-                else float("nan")
-            ),
-            "table": table,
-        },
+        "power": power,
         "leakage": leakage,
         "pretraining": pretraining,
         "horizon_overlaps": horizon_overlaps,

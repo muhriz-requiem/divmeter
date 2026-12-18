@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use Divmeter in research, cite it."
 title: "Divmeter: point-in-time data, leakage audits, and reproducible evaluation for AI forecasting"
-version: 0.2.0
-date-released: 2026-12-16
+version: 0.2.1
+date-released: 2026-12-18
 license: MIT
 authors:
   - family-names: Harith

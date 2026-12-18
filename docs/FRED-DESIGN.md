@@ -1,7 +1,7 @@
 # FRED / ALFRED connector design
 
 Status: matches the shipped `divmeter/connectors/fred.py` and
-`tests/test_fred.py` (15 FRED tests; the suite currently collects 172). The
+`tests/test_fred.py` (15 FRED tests; the suite currently collects 176). The
 live check on 2026-12-14 used a real key. `[U]` marks a claim still not
 live-verified; it is supported by the official docs or a fixture only.
 

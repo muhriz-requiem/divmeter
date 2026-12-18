@@ -1,7 +1,29 @@
 # Limitations
 
 This note separates **limits of the method** from **limits of this
-implementation** and **limits of the current evidence**. It describes 0.2.0.
+implementation** and **limits of the current evidence**. It describes 0.2.1.
+
+## Fixed in 0.2.1
+
+- **Forecast metadata refresh keeps verification.** Re-saving an existing
+  forecast with refreshed metadata now refreshes the owning run's manifest
+  ledger and `manifest_hash` in the same transaction, and returns the refreshed
+  metadata. Before 0.2.1 the ledger (which includes forecast metadata) went
+  stale and `verify` reported a ledger mismatch.
+- **Stored config is bound to the manifest.** `verify_run` reports a manifest
+  mismatch when the `runs.config` column differs from `manifest["config"]`
+  (for example a changed `question` or `entities` field). Before 0.2.1 some
+  config fields could be edited without failing verification.
+- **External panels can be scored statistically.** `evaluate_panel` applies the
+  same rank-IC, permutation, power, and verdict logic to arbitrary rows without
+  a stored run. It verifies nothing: `verification_passed` is `None`.
+- **Source distribution includes `research/`.** The leakage-inflation and
+  FRED-vintage pilots are now packaged in the sdist as well as the repository.
+- **`ingested_at` remains unbound.** `sources.ingested_at` is operational
+  metadata (used for the `late_ingest` warning) and is not part of a record's
+  content hash or a snapshot hash, so verification does not re-check it. Like
+  every hash in a self-attested store, a determined editor with write access
+  can still rewrite the manifest and its `manifest_hash` together.
 
 ## Renamed in 0.2.0
 
@@ -121,6 +143,18 @@ implementation** and **limits of the current evidence**. It describes 0.2.0.
   2 dates, no duplicate `(date, entity)` rows); otherwise the verdict falls
   back to the iid t/CI. The within-date permutation is reported but not used
   as that fallback gate.
+- **The entity-block verdict is computed on the balanced intersection.** When
+  at least five entities appear on every usable date, the verdict word comes
+  from the entity-block randomization test on those common entities only; the
+  iid t/CI is reported beside it but is not the gate. In an unbalanced panel
+  the balanced subset can have a different mean IC from the full panel, and the
+  randomization interval is much narrower than the between-date interval: a
+  real 10-date, 51-ticker overlay panel produced a `detected` verdict for one
+  score on 23 common tickers (observed −0.119, p = 0.029) while the full
+  479-row panel gave mean IC −0.069, t = −0.50, 95% CI [−0.382, +0.244]. Read
+  `permutation_entity["observed"]`, `n_common`, the iid CI, and the
+  date-permutation p beside the verdict, and do not quote the verdict word
+  alone as a finding.
 - **Small entity panels have a bounded permutation distribution.** For 5 common
   entities there are at most `5! = 120` distinct outcome paths; 2000 Monte
   Carlo draws cannot create more. The `1/(B+1) ≈ 0.0005` p floor applies to
